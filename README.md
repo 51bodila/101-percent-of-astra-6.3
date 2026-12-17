@@ -1,6 +1,6 @@
 <div align="center">
 
-<img alt="101% of Astra 6.3, the way OpenAI's engineers use" src="assets/banner.png" width="100%">
+<img alt="101% of Astra 6.3. Seven Codex skills set it up the way OpenAI's docs and engineers recommend." src="assets/banner.png" width="100%">
 
 <br/>
 
