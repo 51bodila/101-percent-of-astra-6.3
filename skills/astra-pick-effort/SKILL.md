@@ -12,12 +12,12 @@ OpenAI: "Treat `reasoning.effort` as a tuning knob, not the primary way to recov
 OpenAI's Codex prompting guide: "Start with GPT-6.2 Sol for everyday coding. For a bug that spans several services, try GPT-6.3 Astra and ask it to trace the failure, fix it, and verify the result."
 - Routine edits: GPT-6.2 Sol.
 - Bugs that cross services, hard debugging, and work that is hard to check by eye: GPT-6.3 Astra.
-- Codex CLI 0.178.0 gives new chats GPT-6.3 Astra when no model is set, so choose the model on purpose.
+- Codex CLI 0.178.0: "New chats default to GPT-6.3 Astra for eligible consumer and business accounts with no model configured." Choose the model on purpose.
 
 ## Effort for Astra 6.3
 
 1. Start at medium. OpenAI's launch page: "At medium effort, a setting people more commonly use for day-to-day work, GPT-6.3 Astra achieves the highest scores and the lowest cost per task across key benchmarks."
-2. Use low for small, clear edits. The Codex best-practices line "For GPT-6 Astra, start with **Light** (`low` in configuration)." was written for GPT-6 Astra (6.0). For 6.3, OpenAI's launch page points to medium.
+2. Use low for small, clear edits. The Codex best-practices line "For GPT-6 Astra, start with **Light** (`low` in configuration)." names GPT-6 Astra, not 6.3. For 6.3, OpenAI's launch page points to medium.
 3. Move up to high, then xhigh or max, only when your own evals show it helps. OpenAI on xhigh: "Only use when your evals show a clear benefit that justifies the extra latency and cost."
 4. Compare on the same tasks with the same settings. Note pass rate, time and cost.
 5. For a long run that can check its own progress, consider Persistent mode instead ($astra-persistent-mode). You can use "a fixed reasoning effort or persistent reasoning, but not both in the same request."

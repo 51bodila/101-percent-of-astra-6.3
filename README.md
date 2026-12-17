@@ -1,5 +1,7 @@
 # 101% of GPT-6.3 Astra
 
+[![test](https://github.com/51bodila/101-percent-of-astra-6.3/actions/workflows/test.yml/badge.svg)](https://github.com/51bodila/101-percent-of-astra-6.3/actions/workflows/test.yml)
+
 GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend. 7 Agent Skills, one install.
 
 Everything here comes from OpenAI's docs and pages for GPT-6.3 Astra and Codex, plus public setups shared by OpenAI engineers. Every rule has a source in [SOURCES.md](SOURCES.md). The few rules that are our own are marked OURS there.
@@ -38,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 `-ExecutionPolicy Bypass` applies only to this one run. It does not change your settings.
 
-Requirements: Codex CLI or the desktop app with access to GPT-6.3 Astra. `codex -p astra` needs Codex 0.134.0 or newer. `/goal` and `/persistent` need Codex 0.178.0 or newer.
+Requirements: Codex CLI or the desktop app with access to GPT-6.3 Astra. Codex 0.134.0 and later read `codex -p astra` from the separate profile file this repo installs. `/goal` needs Codex 0.178.0 or newer.
 
 ## Use it
 
@@ -61,7 +63,7 @@ Always name the skill with `$`. That is how Codex knows to load it.
 | `astra-tune-instructions` | Your AGENTS.md or prompts were written for older models. It trims them one rule at a time, with a backup and a diff. | OpenAI's GPT-6.3 Astra guide, Codex best practices |
 | `astra-task-brief` | Before a non-trivial task. It turns a rough request into Goal, Context, Constraints, Done when, a proof command and blocker rules. | Codex best practices, OpenAI's prompting guide, Peter Steinberger's codex-first |
 | `astra-spec-first` | You are building something new or big. It interviews you, writes a short spec, mocks up UI as HTML, then builds piece by piece. | Thariq Shihipar, Codex best practices |
-| `astra-persistent-mode` | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, Codex 0.178.0, Felipe Coury |
+| `astra-persistent-mode` | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, the Codex 0.178.0 release and CLI |
 | `astra-pick-effort` | You are choosing a model, effort or speed, or the cost looks wrong. | OpenAI's launch page, model selection guide and pricing |
 | `astra-verify-done` | At the end of a task. It runs the proof command, checks Done when item by item, and reviews the diff. | Codex best practices, OpenAI's Performance Factory and Afterlight write-ups |
 | `astra-retro` | Codex made the same mistake twice. It adds one short line to AGENTS.md. | Codex best practices |
@@ -105,7 +107,10 @@ Every rule is listed in [SOURCES.md](SOURCES.md) with a link. Quotes are copied 
 ```
 python3 scripts/validate.py
 python3 tests/check_skills.py .
+bash tests/test_install.sh .
 ```
+
+On Windows: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`. GitHub Actions runs all of these on Ubuntu, macOS and Windows for every push.
 
 ## Credits and license
 
