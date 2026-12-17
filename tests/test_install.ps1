@@ -1,7 +1,8 @@
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_install.ps1 [REPO_ROOT]
 #        pwsh -NoProfile -File tests/test_install.ps1 [REPO_ROOT]
 # Tests install.ps1 in a throwaway home. Cases: A ~/.codex exists, B CODEX_HOME elsewhere,
-# C nothing exists, D different pre-existing skill is backed up. Each runs twice; the second
+# C nothing exists, D different pre-existing skill is backed up, E AGENTS.md with CRLF and a
+# UTF-8 BOM keeps both. Each runs twice; the second
 # run must change nothing anywhere under the temp root.
 #
 # Isolation: on Windows the child's $HOME comes from the user profile, so the child gets
@@ -29,6 +30,8 @@ function Snap($root) {
     $rel = $_.FullName.Substring($r.Length)
     # pwsh itself writes telemetry/cache files into $HOME on Linux/macOS; they are not the installer's.
     if ($rel -match '[\\/]\.(cache|local|config)[\\/]powershell' -or $rel -match '[\\/]\.(cache|local|config)$') { return }
+    # On Windows, pwsh 7 keeps its own startup cache under the profile's AppData. Not the installer's.
+    if ($rel -match '[\\/]AppData([\\/]|$)') { return }
     if ($_.PSIsContainer) { "D $rel" } else { "F $rel $(Hash $_.FullName)" }
   }) -join "`n"
 }
@@ -105,6 +108,10 @@ function Run-Case($name) {
     $cfgRef = "model = `"gpt-6.2-astra`"`n`n[profiles.mine]`nmodel = `"x`"`n"
     [System.IO.File]::WriteAllText((Join-Path $CD 'config.toml'), $cfgRef, $utf8)
   }
+  if ($name -eq 'E') {
+    New-Item -ItemType Directory -Force $CD | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $CD 'AGENTS.md'), "# my rules`r`nkeep me`r`n", (New-Object System.Text.UTF8Encoding $true))
+  }
   if ($name -eq 'D') {
     $old = Join-Path $H '.agents\skills\astra-retro'
     New-Item -ItemType Directory -Force $old | Out-Null
@@ -120,6 +127,7 @@ function Run-Case($name) {
   Check "exit 0 (run 2)" ($rc2 -eq 0)
   if ($rc1 -ne 0) { Get-Content $out1 -Tail 5 | ForEach-Object { Write-Host "      $_" } }
   Check "second run changed nothing under temp root" ($s1 -ceq $s2)
+  if ($s1 -cne $s2) { Compare-Object ($s1 -split "`n") ($s2 -split "`n") | Select-Object -First 10 | ForEach-Object { Write-Host "      $($_.SideIndicator) $($_.InputObject)" } }
 
   foreach ($s in $skills) {
     $dest = Join-Path $H ".agents\skills\$($s.Name)"
@@ -155,12 +163,21 @@ function Run-Case($name) {
     Check "user line '# my rules' kept" ($text.StartsWith("# my rules`nkeep me`n"))
     Check "AGENTS.md backup exists with original" (@(Get-ChildItem -LiteralPath $CD -Filter 'AGENTS.md.bak-101-percent-of-astra-6.3-*' | Where-Object { [System.IO.File]::ReadAllText($_.FullName) -ceq "# my rules`nkeep me`n" }).Count -ge 1)
   }
+  if ($name -eq 'E') {
+    $bytes = [System.IO.File]::ReadAllBytes($ag)
+    Check "BOM kept" ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+    $raw = [System.IO.File]::ReadAllText($ag)
+    Check "CRLF kept on every line" (-not ($raw -match '(?<!\r)\n'))
+    Check "user lines kept, then one blank line, then the block" ($raw.StartsWith("# my rules`r`nkeep me`r`n`r`n$begin`r`n"))
+    $want = [Convert]::ToBase64String([byte[]](@(0xEF, 0xBB, 0xBF) + [System.Text.Encoding]::ASCII.GetBytes("# my rules`r`nkeep me`r`n")))
+    Check "AGENTS.md backup byte-identical to the original" (@(Get-ChildItem -LiteralPath $CD -Filter 'AGENTS.md.bak-101-percent-of-astra-6.3-*' | Where-Object { [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($_.FullName)) -ceq $want }).Count -eq 1)
+  }
   if ($name -eq 'B') { Check "default ~/.codex not created" (-not (Test-Path -LiteralPath (Join-Path $H '.codex'))) }
   Check "no override note without override file" (-not (Select-String -LiteralPath $out1 -SimpleMatch 'AGENTS.override.md' -Quiet))
 }
 
 try {
-  foreach ($c in 'A', 'B', 'C', 'D') { Run-Case $c }
+  foreach ($c in 'A', 'B', 'C', 'D', 'E') { Run-Case $c }
   $script:case = '-'
   Check "repo files unchanged" ((Snap $Repo) -ceq $repoBefore)
 } finally {

@@ -19,7 +19,7 @@ Everything here comes from OpenAI's docs and pages for GPT-6.3 Astra and Codex, 
 **Let Codex do it.** Paste this into Codex:
 
 ```
-Install the skills from github.com/51bodila/101-percent-of-astra-6.3: clone it to a temporary folder, read install.sh (macOS or Linux) or install.ps1 (Windows) before you run it, run it, and show me what it changed. Don't change anything else.
+Install the skills from github.com/51bodila/101-percent-of-astra-6.3: clone it to a temporary folder, read install.sh (macOS or Linux) or install.ps1 (Windows) before you run it, run it (on Windows: powershell -ExecutionPolicy Bypass -File install.ps1), and show me what it changed. Don't change anything else.
 ```
 
 **macOS or Linux:**
@@ -40,7 +40,16 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 `-ExecutionPolicy Bypass` applies only to this one run. It does not change your settings.
 
-Requirements: Codex CLI or the desktop app with access to GPT-6.3 Astra. Codex 0.134.0 and later read `codex -p astra` from the separate profile file this repo installs. `/goal` needs Codex 0.178.0 or newer.
+**As a Codex plugin (skills only).** This adds the 7 skills, without the AGENTS.md rules and the profile:
+
+```
+codex plugin marketplace add 51bodila/101-percent-of-astra-6.3
+codex plugin add 101-percent-of-astra@51bodila
+```
+
+Codex then lists the skills as `101-percent-of-astra:astra-task-brief` and so on. Pick one way to install, not both, or Codex lists every skill twice.
+
+Requirements: Codex CLI or the desktop app with access to GPT-6.3 Astra. Codex 0.134.0 and later read `codex -p astra` from the separate profile file this repo installs. `/goal` needs Codex 0.178.0 or newer. The plugin route was tested with Codex 0.178.0.
 
 ## Use it
 
@@ -60,10 +69,10 @@ Always name the skill with `$`. That is how Codex knows to load it.
 
 | Skill | Use it when | Based on |
 | --- | --- | --- |
-| `astra-tune-instructions` | Your AGENTS.md or prompts were written for older models. It trims them one rule at a time, with a backup and a diff. | OpenAI's GPT-6.3 Astra guide, Codex best practices |
+| `astra-tune-instructions` | Your AGENTS.md or prompts were written for older models. It trims them one group of rules at a time and shows a diff before it changes anything. | OpenAI's GPT-6.3 Astra guide, Codex best practices |
 | `astra-task-brief` | Before a non-trivial task. It turns a rough request into Goal, Context, Constraints, Done when, a proof command and blocker rules. | Codex best practices, OpenAI's prompting guide, Peter Steinberger's codex-first |
 | `astra-spec-first` | You are building something new or big. It interviews you, writes a short spec, mocks up UI as HTML, then builds piece by piece. | Thariq Shihipar, Codex best practices |
-| `astra-persistent-mode` | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, the Codex 0.178.0 release and CLI |
+| `astra-persistent-mode` | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, the Codex 0.178.0 release notes, Codex issue 68489 |
 | `astra-pick-effort` | You are choosing a model, effort or speed, or the cost looks wrong. | OpenAI's launch page, model selection guide and pricing |
 | `astra-verify-done` | At the end of a task. It runs the proof command, checks Done when item by item, and reviews the diff. | Codex best practices, OpenAI's Performance Factory and Afterlight write-ups |
 | `astra-retro` | Codex made the same mistake twice. It adds one short line to AGENTS.md. | Codex best practices |
@@ -72,6 +81,8 @@ Also included:
 
 - `AGENTS.md`: short hard rules, added to your global AGENTS.md as one marked block.
 - `config/astra.config.toml`: a Codex profile with `gpt-6.3-astra` at medium effort.
+- `uninstall.sh` and `uninstall.ps1`: remove what the installer added.
+- `.codex-plugin/plugin.json`: lets Codex install the skills as a plugin.
 
 ## The AGENTS.md rules
 
@@ -92,11 +103,21 @@ Also included:
 - Running it again changes nothing.
 - If `~/.codex/AGENTS.override.md` exists, it tells you, because Codex reads that file instead of AGENTS.md.
 
-## Undo
+## Uninstall
 
-1. Delete the 7 `astra-*` folders in `~/.agents/skills/`.
-2. Delete `~/.codex/astra.config.toml`.
-3. Delete the marked block from `~/.codex/AGENTS.md`, or restore the `.bak` file.
+From the repo folder:
+
+```
+bash uninstall.sh
+```
+
+On Windows: `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`
+
+It removes the 7 skills, the profile and the rules block, and backs up AGENTS.md first. Your own lines in AGENTS.md stay. A skill or profile that you changed is moved aside, not deleted. Running it again changes nothing.
+
+Backups stay until you delete them: `~/.agents/skills-backup/` and the `*.bak-101-percent-of-astra-6.3-*` files next to `~/.codex/AGENTS.md` and `astra.config.toml`.
+
+Plugin route: `codex plugin remove 101-percent-of-astra@51bodila`, then `codex plugin marketplace remove 51bodila`.
 
 ## Sources
 
@@ -108,9 +129,10 @@ Every rule is listed in [SOURCES.md](SOURCES.md) with a link. Quotes are copied 
 python3 scripts/validate.py
 python3 tests/check_skills.py .
 bash tests/test_install.sh .
+bash tests/test_uninstall.sh .
 ```
 
-On Windows: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`. GitHub Actions runs all of these on Ubuntu, macOS and Windows for every push.
+On Windows, use `python` instead of `python3`, and run the PowerShell tests: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`, then the same with `tests\test_uninstall.ps1`. The checks need Python 3.8 or newer. GitHub Actions runs all of these on Ubuntu, macOS and Windows for every push.
 
 ## Credits and license
 

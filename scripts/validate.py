@@ -88,6 +88,19 @@ def main():
             except Exception as e:
                 report(False, "config/astra.config.toml parses", str(e))
 
+    # The Codex plugin route: the manifest and the marketplace entry must agree.
+    import json
+    plugin, market = ROOT / ".codex-plugin" / "plugin.json", ROOT / ".agents" / "plugins" / "marketplace.json"
+    try:
+        pj = json.loads(plugin.read_text(encoding="utf-8"))
+        mj = json.loads(market.read_text(encoding="utf-8"))
+        entries = [p for p in mj.get("plugins", []) if p.get("name") == pj.get("name")]
+        report(pj.get("skills") == "./skills/", "plugin.json points at ./skills/", repr(pj.get("skills")))
+        report(len(entries) == 1, "marketplace.json lists the plugin once", repr(pj.get("name")))
+        report(bool(entries) and entries[0].get("source", {}).get("path") == "./", "marketplace.json source is the repo root")
+    except Exception as e:
+        report(False, "plugin.json and marketplace.json parse", str(e))
+
     bad_dash, missing = [], set()
     for md in ROOT.rglob("*.md"):
         if ".git" in md.parts:

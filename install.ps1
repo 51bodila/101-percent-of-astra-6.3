@@ -63,8 +63,14 @@ $agents = Join-Path $codexHome 'AGENTS.md'
 Write-Host "AGENTS.md rules -> $agents"
 $kept = ''
 $old = $null
+$nl = "`n"
+$enc = $utf8
 if (Test-Path -LiteralPath $agents) {
+  # Keep the file's own style: CRLF line endings and a UTF-8 BOM stay as they were.
+  $bytes = [System.IO.File]::ReadAllBytes($agents)
+  if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { $enc = New-Object System.Text.UTF8Encoding $true }
   $old = [System.IO.File]::ReadAllText($agents)
+  if ($old.Contains("`r`n")) { $nl = "`r`n" }
   $lines = [System.IO.File]::ReadAllLines($agents)
   $out = New-Object System.Collections.Generic.List[string]
   $skip = $false
@@ -73,11 +79,11 @@ if (Test-Path -LiteralPath $agents) {
     if ($l -ceq $end) { $skip = $false; continue }
     if (-not $skip) { $out.Add($l) }
   }
-  $kept = ($out -join "`n").TrimEnd()
-  if ($kept) { $kept += "`n`n" }
+  $kept = ($out -join $nl).TrimEnd()
+  if ($kept) { $kept += "$nl$nl" }
 }
-$rules = [System.IO.File]::ReadAllText((Join-Path $here 'AGENTS.md')).Replace("`r`n", "`n").TrimEnd()
-$new = "$kept$begin`n$rules`n$end`n"
+$rules = [System.IO.File]::ReadAllText((Join-Path $here 'AGENTS.md')).Replace("`r`n", "`n").TrimEnd().Replace("`n", $nl)
+$new = "$kept$begin$nl$rules$nl$end$nl"
 if ($old -ceq $new) {
   Write-Host '  = already up to date'
 } else {
@@ -85,7 +91,7 @@ if ($old -ceq $new) {
     Copy-Item -LiteralPath $agents "$agents.bak-101-percent-of-astra-6.3-$stamp"
     Write-Host "  backed up your AGENTS.md -> $agents.bak-101-percent-of-astra-6.3-$stamp"
   }
-  [System.IO.File]::WriteAllText($agents, $new, $utf8)
+  [System.IO.File]::WriteAllText($agents, $new, $enc)
   Write-Host '  rules block written (your own lines are kept)'
 }
 

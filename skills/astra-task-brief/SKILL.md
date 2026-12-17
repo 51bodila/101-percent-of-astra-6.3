@@ -22,7 +22,7 @@ Codex docs: "Starting in 0.176.0, the default list includes only names and locat
 3. Add a proof command: how Astra can check the result itself (a test, a command, a measurable number). OpenAI: "define how to verify the result and give the model room to try different approaches."
 4. Add the blocker rules (below).
 5. If the work is a judgment call, ask for the judgment first. Example: "what is the best structure, and why? Then build it."
-6. Show the brief to the user. Ask only about gaps that change the result. Then run it.
+6. Print the brief before you start, even a short one. Ask only about gaps that change the result and that the repo can't answer. If nobody can answer (a non-interactive run such as `codex exec`), write your assumptions into the brief and continue. Then run it.
 
 ## Template
 
@@ -70,4 +70,5 @@ If blocked:
 - Don't add a rule to stop and ask after the first step. OpenAI's blog: "A requirement to stop for review after the first implementation will pull the model toward an earlier stopping point".
 - Don't leave scope open. Astra 6.3 may "continue past warnings or take actions beyond what the user had asked it to do", so list what it must not touch.
 - Don't invent files, errors or numbers that are not in the request or the repo.
+- Don't silently pick one reading of an ambiguous input (for example "1,234" as 1234 or as 1.234). Name the choice in the brief and in the final report.
 - Don't raise reasoning effort instead of fixing the brief.

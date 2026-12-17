@@ -33,7 +33,7 @@ From OpenAI's model selection guide:
 
 ## Speed
 
-OpenAI help center: "On personal plans, Fast generally costs 2x the Standard credit rate, including for GPT-6.3 Astra. GPT-6.3 Astra doesn't support Ultrafast." Codex pricing page: "On ChatGPT Business, Fast uses the Standard rate through December 31, 2026." Use Fast only when waiting costs you more than the credits.
+OpenAI help center: "On personal plans, Fast generally costs 2× the Standard credit rate, including for GPT-6.3 Astra. GPT-6.3 Astra doesn't support Ultrafast." Codex pricing page: "On ChatGPT Business, Fast uses the Standard rate through December 31, 2026." Use Fast only when waiting costs you more than the credits.
 
 ## Don't
 
