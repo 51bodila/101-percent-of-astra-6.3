@@ -1,60 +1,99 @@
 # Installs the GPT-6.3 Astra skills, the Codex profile and the AGENTS.md rules.
-# Safe to run twice. Nothing of yours is overwritten: files are backed up first,
-# and the AGENTS.md rules go in one marked block that is replaced on re-run.
+# Safe to run twice: a second run changes nothing. Nothing of yours is lost:
+# anything that differs is backed up first, and the AGENTS.md rules go in one
+# marked block that is replaced on re-run. Your config.toml is never touched.
 $ErrorActionPreference = 'Stop'
 
 $here = $PSScriptRoot
 $skillsDir = Join-Path $HOME '.agents\skills'
 $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$begin = '<!-- BEGIN gpt-6.3-astra-skills -->'
-$end = '<!-- END gpt-6.3-astra-skills -->'
+$stamp = (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID"
+$begin = '<!-- BEGIN 101-percent-of-astra-6.3 -->'
+$end = '<!-- END 101-percent-of-astra-6.3 -->'
 $utf8 = New-Object System.Text.UTF8Encoding $false
+
+function Test-SameDir($a, $b) {
+  if (-not (Test-Path -LiteralPath $b -PathType Container)) { return $false }
+  $a = (Resolve-Path -LiteralPath $a).ProviderPath
+  $b = (Resolve-Path -LiteralPath $b).ProviderPath
+  $fa = @(Get-ChildItem -LiteralPath $a -Recurse -File | ForEach-Object { $_.FullName.Substring($a.Length) } | Sort-Object)
+  $fb = @(Get-ChildItem -LiteralPath $b -Recurse -File | ForEach-Object { $_.FullName.Substring($b.Length) } | Sort-Object)
+  if (($fa -join '|') -cne ($fb -join '|')) { return $false }
+  foreach ($f in $fa) {
+    if ((Get-FileHash -LiteralPath ($a + $f)).Hash -ne (Get-FileHash -LiteralPath ($b + $f)).Hash) { return $false }
+  }
+  return $true
+}
 
 New-Item -ItemType Directory -Force $skillsDir, $codexHome | Out-Null
 
 Write-Host "Skills -> $skillsDir"
 Get-ChildItem (Join-Path $here 'skills') -Directory | ForEach-Object {
   $dest = Join-Path $skillsDir $_.Name
-  if (Test-Path $dest) {
+  if (Test-Path -LiteralPath $dest) {
+    if (Test-SameDir $_.FullName $dest) {
+      Write-Host "  = $($_.Name) (already up to date)"
+      return
+    }
     # Backups go outside the skills dir, so Codex never loads two skills with one name.
     $bk = Join-Path $HOME ".agents\skills-backup\$stamp"
     New-Item -ItemType Directory -Force $bk | Out-Null
-    Move-Item $dest (Join-Path $bk $_.Name)
+    Move-Item -LiteralPath $dest (Join-Path $bk $_.Name)
     Write-Host "  backed up old $($_.Name) -> $bk"
   }
-  Copy-Item $_.FullName $dest -Recurse
+  Copy-Item -LiteralPath $_.FullName $dest -Recurse
   Write-Host "  + $($_.Name)"
 }
 
+$profileSrc = Join-Path $here 'config\astra.config.toml'
 $profileFile = Join-Path $codexHome 'astra.config.toml'
 Write-Host "Profile -> $profileFile"
-if (Test-Path $profileFile) {
-  Copy-Item $profileFile "$profileFile.bak-gpt-6.3-astra-skills-$stamp"
-  Write-Host "  backed up old profile -> $profileFile.bak-gpt-6.3-astra-skills-$stamp"
+if ((Test-Path -LiteralPath $profileFile) -and ((Get-FileHash -LiteralPath $profileSrc).Hash -eq (Get-FileHash -LiteralPath $profileFile).Hash)) {
+  Write-Host '  = already up to date'
+} else {
+  if (Test-Path -LiteralPath $profileFile) {
+    Copy-Item -LiteralPath $profileFile "$profileFile.bak-101-percent-of-astra-6.3-$stamp"
+    Write-Host "  backed up old profile -> $profileFile.bak-101-percent-of-astra-6.3-$stamp"
+  }
+  Copy-Item -LiteralPath $profileSrc $profileFile -Force
+  Write-Host '  + astra.config.toml'
 }
-Copy-Item (Join-Path $here 'config\astra.config.toml') $profileFile
 
 $agents = Join-Path $codexHome 'AGENTS.md'
 Write-Host "AGENTS.md rules -> $agents"
 $kept = ''
-if (Test-Path $agents) {
-  Copy-Item $agents "$agents.bak-gpt-6.3-astra-skills-$stamp"
-  Write-Host "  backed up your AGENTS.md -> $agents.bak-gpt-6.3-astra-skills-$stamp"
+$old = $null
+if (Test-Path -LiteralPath $agents) {
+  $old = [System.IO.File]::ReadAllText($agents)
   $lines = [System.IO.File]::ReadAllLines($agents)
   $out = New-Object System.Collections.Generic.List[string]
   $skip = $false
   foreach ($l in $lines) {
-    if ($l -eq $begin) { $skip = $true; continue }
-    if ($l -eq $end) { $skip = $false; continue }
+    if ($l -ceq $begin) { $skip = $true; continue }
+    if ($l -ceq $end) { $skip = $false; continue }
     if (-not $skip) { $out.Add($l) }
   }
   $kept = ($out -join "`n").TrimEnd()
   if ($kept) { $kept += "`n`n" }
 }
 $rules = [System.IO.File]::ReadAllText((Join-Path $here 'AGENTS.md')).Replace("`r`n", "`n").TrimEnd()
-[System.IO.File]::WriteAllText($agents, "$kept$begin`n$rules`n$end`n", $utf8)
-Write-Host '  rules block written (your own lines are kept)'
+$new = "$kept$begin`n$rules`n$end`n"
+if ($old -ceq $new) {
+  Write-Host '  = already up to date'
+} else {
+  if ($null -ne $old) {
+    Copy-Item -LiteralPath $agents "$agents.bak-101-percent-of-astra-6.3-$stamp"
+    Write-Host "  backed up your AGENTS.md -> $agents.bak-101-percent-of-astra-6.3-$stamp"
+  }
+  [System.IO.File]::WriteAllText($agents, $new, $utf8)
+  Write-Host '  rules block written (your own lines are kept)'
+}
+
+if (Test-Path -LiteralPath (Join-Path $codexHome 'AGENTS.override.md')) {
+  Write-Host ''
+  Write-Host "Note: $(Join-Path $codexHome 'AGENTS.override.md') exists. Codex reads it instead of AGENTS.md,"
+  Write-Host 'so the rules block above is not used until you move your rules out of it.'
+}
 
 Write-Host ''
 Write-Host 'Done. Start Codex with:  codex -p astra'

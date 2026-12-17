@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the skills repo. Run from the repo root: python scripts/validate.py"""
+"""Validate the skills repo. Run from anywhere: python3 scripts/validate.py"""
 import re
 import sys
 from pathlib import Path
@@ -46,12 +46,13 @@ def check_skill(skill_md):
         return
     name = fm.get("name", "")
     report(name == folder, tag + " name equals folder", "name=%r" % name)
-    report(bool(KEBAB.match(name)), tag + " name is kebab-case", "name=%r" % name)
+    report(bool(KEBAB.match(name)) and len(name) <= 64, tag + " name is kebab-case, 64 chars max", "name=%r" % name)
     desc = fm.get("description", "")
     report(bool(desc), tag + " description present")
-    report(0 < len(desc) < 300, tag + " description < 300 chars", "len=%d" % len(desc))
+    report(0 < len(desc) < 300 and "<" not in desc and ">" not in desc,
+           tag + " description under 300 chars, no angle brackets", "len=%d" % len(desc))
     lines = len(body.splitlines())
-    report(lines < 150, tag + " body < 150 lines", "lines=%d" % lines)
+    report(0 < lines < 150, tag + " body 1 to 149 lines", "lines=%d" % lines)
     yml = skill_md.parent / "agents" / "openai.yaml"
     report(yml.is_file(), tag + " agents/openai.yaml exists")
     if yml.is_file():
@@ -64,34 +65,41 @@ def check_skill(skill_md):
 def main():
     skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
     report(len(skills) > 0, "skills found", "no skills/*/SKILL.md")
+    names = {s.parent.name for s in skills}
     for s in skills:
         check_skill(s)
 
     agents = ROOT / "AGENTS.md"
     report(agents.is_file(), "AGENTS.md exists")
     if agents.is_file():
-        size = agents.stat().st_size
-        report(size < 32768, "AGENTS.md under 32768 bytes", "size=%d" % size)
+        data = agents.read_bytes()
+        report(len(data) < 32768, "AGENTS.md under 32768 bytes", "size=%d" % len(data))
+        report(data.endswith(b"\n"), "AGENTS.md ends with a newline")
 
     toml = ROOT / "config" / "astra.config.toml"
     report(toml.is_file(), "config/astra.config.toml exists")
     if toml.is_file():
         if tomllib is None:
-            report(False, "config/astra.config.toml parses", "tomllib needs Python 3.11+")
+            print("SKIP config/astra.config.toml parse check (needs Python 3.11+)")
         else:
             try:
-                tomllib.loads(toml.read_text(encoding="utf-8"))
-                report(True, "config/astra.config.toml parses")
+                cfg = tomllib.loads(toml.read_text(encoding="utf-8"))
+                report(cfg.get("model") == "gpt-6.3-astra", "profile model is gpt-6.3-astra", repr(cfg.get("model")))
             except Exception as e:
                 report(False, "config/astra.config.toml parses", str(e))
 
-    bad = []
+    bad_dash, missing = [], set()
     for md in ROOT.rglob("*.md"):
         if ".git" in md.parts:
             continue
-        if "\u2014" in md.read_text(encoding="utf-8", errors="replace"):
-            bad.append(str(md.relative_to(ROOT)))
-    report(not bad, "no em dash in .md files", ", ".join(bad))
+        text = md.read_text(encoding="utf-8", errors="replace")
+        if "\u2014" in text:
+            bad_dash.append(str(md.relative_to(ROOT)))
+        for ref in re.findall(r"\$(astra-[a-z0-9-]*[a-z0-9])", text):
+            if ref not in names:
+                missing.add("%s in %s" % (ref, md.relative_to(ROOT)))
+    report(not bad_dash, "no em dash in .md files", ", ".join(bad_dash))
+    report(not missing, "every $astra-... skill named in the docs exists", ", ".join(sorted(missing)))
 
     sys.exit(1 if failed else 0)
 

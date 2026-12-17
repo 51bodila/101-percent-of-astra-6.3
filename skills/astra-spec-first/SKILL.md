@@ -1,11 +1,11 @@
 ---
-name: astra-spec
+name: astra-spec-first
 description: Plan a bigger build with GPT-6.3 Astra before writing code. Interview the user, write a short spec or PLANS.md, mock up UI as HTML, then build piece by piece. Use for new features, apps and UI. Skip for small fixes.
 ---
 
 # Spec first, then build
 
-One-shotting a big build is still a bad idea with Astra 6.3 (Thariq, OpenAI, on X). OpenAI's Codex best practices back the same flow: Plan mode (`/plan` or Shift+Tab), "Ask Codex to interview you", and a PLANS.md for long work.
+Thariq Shihipar (OpenAI) on X: one-shotting a big build is still bad. Interview first, write a spec, make HTML mockups, then build piece by piece. OpenAI's Codex best practices back the same flow: Plan mode (`/plan` or Shift+Tab), "Ask Codex to interview you", and a PLANS.md for long work.
 
 ## Procedure
 

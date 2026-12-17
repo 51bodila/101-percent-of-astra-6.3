@@ -1,46 +1,56 @@
 #!/usr/bin/env bash
 # Installs the GPT-6.3 Astra skills, the Codex profile and the AGENTS.md rules.
-# Safe to run twice. Nothing of yours is overwritten: files are backed up first,
-# and the AGENTS.md rules go in one marked block that is replaced on re-run.
+# Safe to run twice: a second run changes nothing. Nothing of yours is lost:
+# anything that differs is backed up first, and the AGENTS.md rules go in one
+# marked block that is replaced on re-run. Your config.toml is never touched.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 skills_dir="${HOME}/.agents/skills"
 codex_home="${CODEX_HOME:-${HOME}/.codex}"
-stamp="$(date +%Y%m%d-%H%M%S)"
-begin="<!-- BEGIN gpt-6.3-astra-skills -->"
-end="<!-- END gpt-6.3-astra-skills -->"
+stamp="$(date +%Y%m%d-%H%M%S)-$$"
+begin="<!-- BEGIN 101-percent-of-astra-6.3 -->"
+end="<!-- END 101-percent-of-astra-6.3 -->"
 
 mkdir -p "$skills_dir" "$codex_home"
 
 echo "Skills -> $skills_dir"
 for dir in "$here"/skills/*/; do
   name="$(basename "$dir")"
-  if [ -e "$skills_dir/$name" ]; then
+  dest="$skills_dir/$name"
+  if [ -e "$dest" ]; then
+    if diff -rq "$dir" "$dest" >/dev/null 2>&1; then
+      echo "  = $name (already up to date)"
+      continue
+    fi
     # Backups go outside the skills dir, so Codex never loads two skills with one name.
     bk="${HOME}/.agents/skills-backup/$stamp"
     mkdir -p "$bk"
-    mv "$skills_dir/$name" "$bk/$name"
+    mv "$dest" "$bk/$name"
     echo "  backed up old $name -> $bk/$name"
   fi
-  cp -R "$dir" "$skills_dir/$name"
+  cp -R "$dir" "$dest"
   echo "  + $name"
 done
 
 profile="$codex_home/astra.config.toml"
 echo "Profile -> $profile"
-if [ -e "$profile" ]; then
-  cp "$profile" "$profile.bak-gpt-6.3-astra-skills-$stamp"
-  echo "  backed up old profile -> $profile.bak-gpt-6.3-astra-skills-$stamp"
+if [ -e "$profile" ] && cmp -s "$here/config/astra.config.toml" "$profile"; then
+  echo "  = already up to date"
+else
+  if [ -e "$profile" ]; then
+    cp "$profile" "$profile.bak-101-percent-of-astra-6.3-$stamp"
+    echo "  backed up old profile -> $profile.bak-101-percent-of-astra-6.3-$stamp"
+  fi
+  cat "$here/config/astra.config.toml" > "$profile"
+  echo "  + astra.config.toml"
 fi
-cp "$here/config/astra.config.toml" "$profile"
 
 agents="$codex_home/AGENTS.md"
 echo "AGENTS.md rules -> $agents"
 tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
 if [ -e "$agents" ]; then
-  cp "$agents" "$agents.bak-gpt-6.3-astra-skills-$stamp"
-  echo "  backed up your AGENTS.md -> $agents.bak-gpt-6.3-astra-skills-$stamp"
   # Drop an old block from a previous run, keep everything else.
   awk -v b="$begin" -v e="$end" '{l=$0; sub(/\r$/,"",l)} l==b{skip=1;next} l==e{skip=0;next} !skip' "$agents" > "$tmp"
   # Trim trailing blank lines, then add one blank line before the block.
@@ -52,8 +62,23 @@ if [ -e "$agents" ]; then
   fi
 fi
 { echo "$begin"; cat "$here/AGENTS.md"; echo "$end"; } >> "$tmp"
-mv "$tmp" "$agents"
-echo "  rules block written (your own lines are kept)"
+if [ -e "$agents" ] && cmp -s "$tmp" "$agents"; then
+  echo "  = already up to date"
+else
+  if [ -e "$agents" ]; then
+    cp "$agents" "$agents.bak-101-percent-of-astra-6.3-$stamp"
+    echo "  backed up your AGENTS.md -> $agents.bak-101-percent-of-astra-6.3-$stamp"
+  fi
+  # Write through, so a symlinked AGENTS.md stays a symlink.
+  cat "$tmp" > "$agents"
+  echo "  rules block written (your own lines are kept)"
+fi
+
+if [ -e "$codex_home/AGENTS.override.md" ]; then
+  echo
+  echo "Note: $codex_home/AGENTS.override.md exists. Codex reads it instead of AGENTS.md,"
+  echo "so the rules block above is not used until you move your rules out of it."
+fi
 
 echo
 echo "Done. Start Codex with:  codex -p astra"

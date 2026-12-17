@@ -1,10 +1,10 @@
-# Codex profile for GPT-6.3 Astra.
-# Install: copy to ~/.codex/astra.config.toml, then run: codex --profile astra
-# Needs Codex CLI 0.177.1 or newer.
+# Codex profile for GPT-6.3 Astra, installed as ~/.codex/astra.config.toml
+# (or $CODEX_HOME/astra.config.toml). Start Codex with:  codex -p astra
+# Profile files like this one need Codex 0.134.0 or newer.
 
 model = "gpt-6.3-astra"
 
-# OpenAI: at medium effort Astra 6.3 "achieves the highest scores and the
-# lowest cost per task across key benchmarks". Use high, xhigh or max only
-# when your own tests show a clear benefit.
+# OpenAI's launch page: at medium effort GPT-6.3 Astra "achieves the highest
+# scores and the lowest cost per task across key benchmarks". Go to high,
+# xhigh or max only when your own tests show a clear benefit.
 model_reasoning_effort = "medium"
