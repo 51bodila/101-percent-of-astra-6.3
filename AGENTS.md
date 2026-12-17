@@ -17,6 +17,7 @@ Add a line here only after the same mistake happens twice ($astra-retro).
 
 ## Working style
 - Keep one chat per coherent unit of work.
+- If the project has docs/wiki/index.md, read it before you start. After work that changes how the project works, update it with $astra-wiki.
 - Use subagents only for bounded, independent work. Each one uses its own tokens. Don't run a swarm for one build.
 - For a high-impact regression, have a separate reviewer try to disprove the diagnosis before you fix it.
 - During long work, send a brief update roughly every 60 seconds, then carry on.
