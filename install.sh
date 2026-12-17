@@ -49,17 +49,19 @@ fi
 agents="$codex_home/AGENTS.md"
 echo "AGENTS.md rules -> $agents"
 tmp="$(mktemp)"
-trap 'rm -f "$tmp"' EXIT
+trap 'rm -f "$tmp" "$tmp.trim"' EXIT
 if [ -e "$agents" ]; then
   # Drop an old block from a previous run, keep everything else.
-  awk -v b="$begin" -v e="$end" '{l=$0; sub(/\r$/,"",l)} l==b{skip=1;next} l==e{skip=0;next} !skip' "$agents" > "$tmp"
-  # Trim trailing blank lines, then add one blank line before the block.
-  kept="$(cat "$tmp")"
-  if [ -n "$(printf '%s' "$kept" | tr -d '[:space:]')" ]; then
-    printf '%s\n\n' "$kept" > "$tmp"
-  else
-    : > "$tmp"
-  fi
+  # BINMODE=3 makes gawk in Git Bash on Windows keep CRLF; other awks ignore it.
+  awk -v BINMODE=3 -v b="$begin" -v e="$end" '{l=$0; sub(/\r$/,"",l)} l==b{skip=1;next} l==e{skip=0;next} !skip' "$agents" > "$tmp"
+  # Trim trailing blank lines, then add one blank line before the block, in the
+  # file's own line ending. awk, not $(...): Git Bash drops CR inside $(...).
+  awk -v BINMODE=3 '{ l = $0; sub(/\r$/, "", l); eol = ($0 ~ /\r$/) ? "\r\n" : "\n" }
+    l ~ /^[ \t]*$/ { buf = buf $0 "\n"; next }
+    { printf "%s%s\n", buf, $0; buf = ""; last = eol; any = 1 }
+    END { if (any) printf "%s", last }' "$tmp" > "$tmp.trim"
+  cat "$tmp.trim" > "$tmp"
+  rm -f "$tmp.trim"
 fi
 { echo "$begin"; cat "$here/AGENTS.md"; echo "$end"; } >> "$tmp"
 if [ -e "$agents" ] && cmp -s "$tmp" "$agents"; then

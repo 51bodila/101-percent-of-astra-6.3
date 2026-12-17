@@ -83,6 +83,7 @@ run_case() {
     G) mkdir -p "$H" "$CD" "$T/elsewhere"
        printf '# my rules\nkeep me\n' > "$T/elsewhere/real agents.md"
        ln -s "$T/elsewhere/real agents.md" "$CD/AGENTS.md"
+       if [ ! -L "$CD/AGENTS.md" ]; then echo "SKIP  [G] this system can't make symlinks"; return 0; fi
        printf 'model = "gpt-6.2-astra"\n' > "$CD/config.toml" ;;
     H) mkdir -p "$H"; write_user_files "$CD" ;;
     I) H="$T/my home"; CH="$T/my codex dir"; CD="$CH"; R="$T/my repo"
@@ -100,9 +101,9 @@ run_case() {
 
   runit() { # script n
     if [ -n "$CH" ]; then
-      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" HOME="$H" CODEX_HOME="$CH" bash "$R/$1" </dev/null >"$ROOT/logs/$CASE.$1.$2" 2>&1 )
+      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" ${TEMP:+"TEMP=$TEMP"} ${TMP:+"TMP=$TMP"} ${TMPDIR:+"TMPDIR=$TMPDIR"} HOME="$H" CODEX_HOME="$CH" bash "$R/$1" </dev/null >"$ROOT/logs/$CASE.$1.$2" 2>&1 )
     else
-      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" HOME="$H" bash "$R/$1" </dev/null >"$ROOT/logs/$CASE.$1.$2" 2>&1 )
+      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" ${TEMP:+"TEMP=$TEMP"} ${TMP:+"TMP=$TMP"} ${TMPDIR:+"TMPDIR=$TMPDIR"} HOME="$H" bash "$R/$1" </dev/null >"$ROOT/logs/$CASE.$1.$2" 2>&1 )
     fi
   }
   local ilog="$ROOT/logs/$CASE.install.sh.1" ulog1="$ROOT/logs/$CASE.uninstall.sh.1" ulog2="$ROOT/logs/$CASE.uninstall.sh.2"
@@ -135,8 +136,7 @@ run_case() {
   # state equals the state before install (except backups)
   after="$(snapf "$T")"
   if [ "$EMPTY_OK" = 1 ]; then
-    check "AGENTS.md left as an empty file" test -f "$CD/AGENTS.md" -a ! -s "$CD/AGENTS.md"
-    after="$(echo "$after" | grep -vF " ./home/.codex/AGENTS.md ")"
+    check "AGENTS.md removed (it held only the block)" test ! -e "$CD/AGENTS.md"
   fi
   if [ "$CASE" = E ]; then
     check "E lines after the block stay, rest as before" test "$(cat "$CD/AGENTS.md"; echo x)" = "$(cat "$ORIG"; printf 'after one\nafter two\n'; echo x)"

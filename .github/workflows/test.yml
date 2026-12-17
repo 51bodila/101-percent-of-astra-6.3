@@ -30,3 +30,8 @@ jobs:
       - run: pwsh -NoProfile -File tests/test_install.ps1
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_uninstall.ps1
       - run: pwsh -NoProfile -File tests/test_uninstall.ps1
+      # The bash scripts in Git Bash on Windows (CRLF files are the risk there).
+      - run: bash tests/test_install.sh .
+        shell: bash
+      - run: bash tests/test_uninstall.sh .
+        shell: bash

@@ -101,9 +101,16 @@ if (Test-Path -LiteralPath $agents -PathType Leaf) {
     $bak = "$agents.bak-101-percent-of-astra-6.3-$stamp"
     Copy-Item -LiteralPath $agents $bak
     Write-Host "  backed up your AGENTS.md -> $bak"
-    # Write through, so a symlinked AGENTS.md stays a symlink.
-    [System.IO.File]::WriteAllText($agents, $new, $enc)
-    Write-Host '  - removed the rules block (your own lines were kept)'
+    $isLinkAgents = [bool]((Get-Item -LiteralPath $agents -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint)
+    if ($new.Length -eq 0 -and -not $isLinkAgents) {
+      # The file held only our block, so it did not exist before the install.
+      Remove-Item -LiteralPath $agents -Force
+      Write-Host '  - removed AGENTS.md (it held only the rules block)'
+    } else {
+      # Write through, so a symlinked AGENTS.md stays a symlink.
+      [System.IO.File]::WriteAllText($agents, $new, $enc)
+      Write-Host '  - removed the rules block (your own lines were kept)'
+    }
   }
 }
 

@@ -5,6 +5,8 @@
 #   C nothing exists                            D different ~/.agents/skills/astra-retro
 #   E AGENTS.md with CRLF, no final newline     F AGENTS.override.md present
 #   G HOME, CODEX_HOME and repo path with spaces H AGENTS.md is a symlink
+#   I AGENTS.md with CRLF and a final newline
+# Also runs in Git Bash on Windows (case H is skipped where symlinks can't be made).
 set -u
 REPO="${1:-$(dirname "$0")/..}"
 REPO="$(cd "$REPO" && pwd)"
@@ -79,7 +81,11 @@ run_case() {
     H) mkdir -p "$H" "$CD" "$T/elsewhere"
        printf '# my rules\nkeep me\n' > "$T/elsewhere/real agents.md"
        ln -s "$T/elsewhere/real agents.md" "$CD/AGENTS.md"
+       if [ ! -L "$CD/AGENTS.md" ]; then echo "SKIP  [H] this system can't make symlinks"; return 0; fi
        printf 'model = "gpt-6.2-astra"\n' > "$CD/config.toml" ;;
+    I) mkdir -p "$H" "$CD"
+       printf '# my rules\r\nkeep me\r\n' > "$CD/AGENTS.md"
+       printf 'model = "gpt-6.2-astra"\r\n' > "$CD/config.toml" ;;
   esac
   [ "$USERFILES" = 1 ] && cat "$CD/AGENTS.md" > "$ORIG"
   [ "$HASCFG" = 1 ] && cat "$CD/config.toml" > "$CFGREF"
@@ -89,9 +95,9 @@ run_case() {
 
   runit() { # n
     if [ -n "$CH" ]; then
-      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" HOME="$H" CODEX_HOME="$CH" bash "$R/install.sh" </dev/null >"$ROOT/logs/$CASE.out.$1" 2>&1 )
+      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" ${TEMP:+"TEMP=$TEMP"} ${TMP:+"TMP=$TMP"} ${TMPDIR:+"TMPDIR=$TMPDIR"} HOME="$H" CODEX_HOME="$CH" bash "$R/install.sh" </dev/null >"$ROOT/logs/$CASE.out.$1" 2>&1 )
     else
-      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" HOME="$H" bash "$R/install.sh" </dev/null >"$ROOT/logs/$CASE.out.$1" 2>&1 )
+      ( cd "$T" && env -i PATH="$T/fakebin:$PATH" ${TEMP:+"TEMP=$TEMP"} ${TMP:+"TMP=$TMP"} ${TMPDIR:+"TMPDIR=$TMPDIR"} HOME="$H" bash "$R/install.sh" </dev/null >"$ROOT/logs/$CASE.out.$1" 2>&1 )
     fi
   }
   local rc1 rc2 s1 s2
@@ -165,6 +171,9 @@ run_case() {
          check "CRLF line ending kept" bash -c 'head -n 1 "$1" | od -c | grep -q "\\\\r"' _ "$CD/AGENTS.md" ;;
     F)   check "output mentions AGENTS.override.md (run 1)" grep -qF 'AGENTS.override.md' "$ROOT/logs/$CASE.out.1"
          check "override file untouched" grep -qx 'override rules' "$CD/AGENTS.override.md" ;;
+    I)   printf '# my rules\r\nkeep me\r\n\r\n%s' "$BEGIN" > "$ROOT/logs/I.want"
+         head -c "$(( $(wc -c < "$ROOT/logs/I.want") ))" "$CD/AGENTS.md" > "$ROOT/logs/I.got"
+         check "CRLF kept on user lines and the blank line before the block" cmp -s "$ROOT/logs/I.want" "$ROOT/logs/I.got" ;;
     H)   check "AGENTS.md still a symlink" test -L "$CD/AGENTS.md"
          check "symlink target unchanged" test "$(readlink "$CD/AGENTS.md")" = "$T/elsewhere/real agents.md"
          count_is "symlink target has BEGIN once" "$BEGIN" "$T/elsewhere/real agents.md" 1
@@ -180,7 +189,7 @@ run_case() {
 }
 
 [ -f "$REPO/install.sh" ] || { echo "FAIL  install.sh not found in $REPO"; exit 1; }
-for c in A B C D E F G H; do run_case "$c"; done
+for c in A B C D E F G H I; do run_case "$c"; done
 echo
 echo "PASS: $PASSES  FAIL: $FAILS"
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; else echo "FAILED"; exit 1; fi

@@ -178,8 +178,7 @@ function Run-Case($name) {
 
   $after = SnapF $T
   if ($emptyOk) {
-    Check 'AGENTS.md left as an empty file' ((Test-Path -LiteralPath $agents) -and ((Get-Item -LiteralPath $agents).Length -eq 0))
-    $after = (@($after -split "`n" | Where-Object { $_ -notlike 'F /home/.codex/AGENTS.md *' }) -join "`n")
+    Check 'AGENTS.md removed (it held only the block)' (-not (Test-Path -LiteralPath $agents))
   }
   $bakAgents = @(Get-ChildItem -LiteralPath $CD -Filter 'AGENTS.md.bak-101-percent-of-astra-6.3-*' -Force)
   if ($name -eq 'E') {

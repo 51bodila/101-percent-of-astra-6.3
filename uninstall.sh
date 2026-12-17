@@ -59,7 +59,8 @@ if [ -f "$agents" ]; then
   # END is left alone. A file that does not end in a newline keeps that.
   nonl=0
   if [ -s "$agents" ] && [ -n "$(tail -c 1 "$agents" | tr -d '\n')" ]; then nonl=1; fi
-  awk -v b="$begin" -v e="$end" -v nonl="$nonl" '
+  # BINMODE=3 makes gawk in Git Bash on Windows keep CRLF; other awks ignore it.
+  awk -v BINMODE=3 -v b="$begin" -v e="$end" -v nonl="$nonl" '
     function keep(s) { if (havepend) printf "%s\n", pend; pend = s; havepend = 1 }
     { l = $0; sub(/\r$/, "", l); lastkept = 1 }
     inblock {
@@ -87,9 +88,15 @@ if [ -f "$agents" ]; then
     acted=1
     cp "$agents" "$agents.bak-101-percent-of-astra-6.3-$stamp"
     echo "  backed up your AGENTS.md -> $agents.bak-101-percent-of-astra-6.3-$stamp"
-    # Write through, so a symlinked AGENTS.md stays a symlink.
-    cat "$tmp" > "$agents"
-    echo "  - removed the rules block (your own lines were kept)"
+    if [ ! -s "$tmp" ] && [ ! -L "$agents" ]; then
+      # The file held only our block, so it did not exist before the install.
+      rm -f "$agents"
+      echo "  - removed AGENTS.md (it held only the rules block)"
+    else
+      # Write through, so a symlinked AGENTS.md stays a symlink.
+      cat "$tmp" > "$agents"
+      echo "  - removed the rules block (your own lines were kept)"
+    fi
   fi
 fi
 
