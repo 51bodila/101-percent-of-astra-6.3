@@ -1,0 +1,30 @@
+name: macOS check
+# Started by hand from the Actions tab ("Run workflow"). GitHub's Mac machines
+# are often busy, so this is kept out of the push workflow behind the badge.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/validate.py
+      - run: python3 tests/check_skills.py .
+      # Use the bash that ships with macOS (3.2), the one people run install.sh with.
+      - name: Put /bin/bash first on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/sysbash"
+          ln -sf /bin/bash "$RUNNER_TEMP/sysbash/bash"
+          echo "$RUNNER_TEMP/sysbash" >> "$GITHUB_PATH"
+      - run: bash --version | head -n 1
+      - run: bash tests/test_install.sh .
+      - run: bash tests/test_uninstall.sh .

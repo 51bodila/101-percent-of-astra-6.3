@@ -2,12 +2,11 @@ name: test
 on: [push, pull_request]
 permissions:
   contents: read
+# macOS runs by hand in macos.yml: GitHub's Mac machines are often busy, and a
+# job that never gets a machine would turn the README badge red.
 jobs:
-  unix:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  linux:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -132,7 +132,7 @@ bash tests/test_install.sh .
 bash tests/test_uninstall.sh .
 ```
 
-On Windows, use `python` instead of `python3`, and run the PowerShell tests: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`, then the same with `tests\test_uninstall.ps1`. The checks need Python 3.8 or newer. GitHub Actions runs all of these on Ubuntu, macOS and Windows for every push.
+On Windows, use `python` instead of `python3`, and run the PowerShell tests: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`, then the same with `tests\test_uninstall.ps1`. The checks need Python 3.8 or newer. GitHub Actions runs all of these on every push, on Ubuntu and on Windows (PowerShell 5.1, PowerShell 7 and Git Bash). The macOS run is started by hand from the Actions tab (workflow "macOS check"), because GitHub's Mac machines are often busy.
 
 ## Credits and license
 
