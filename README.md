@@ -1,13 +1,13 @@
 <div align="center">
 
-<img alt="101% of Astra 6.3. Seven Codex skills set it up the way OpenAI's docs and engineers recommend." src="assets/banner.png" width="100%">
+<img alt="101% of Astra 6.3, the way OpenAI's engineers use" src="assets/banner.png" width="100%">
 
 <br/>
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/51bodila/101-percent-of-astra-6.3/test.yml?branch=main&style=flat-square&label=tests&logo=github)](https://github.com/51bodila/101-percent-of-astra-6.3/actions/workflows/test.yml)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-7-0969DA?style=flat-square)](#-the-7-skills)
 [![Codex](https://img.shields.io/badge/Codex-0.134%2B-1F1E1D?style=flat-square)](#-install)
-[![Tested](https://img.shields.io/badge/tested_on-Windows_%C2%B7_macOS_%C2%B7_Linux-1f883d?style=flat-square)](#-check-the-repo)
+[![Tested](https://img.shields.io/badge/tested_on-Windows%2C_Linux%2C_macOS_15-1f883d?style=flat-square)](#-check-the-repo)
 [![Quotes checked](https://img.shields.io/badge/quotes_checked-2026--12--17-1f883d?style=flat-square)](SOURCES.md)
 [![Stars](https://img.shields.io/github/stars/51bodila/101-percent-of-astra-6.3?style=flat-square&logo=github&color=0969DA)](https://github.com/51bodila/101-percent-of-astra-6.3/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-1F1E1D?style=flat-square)](LICENSE)
@@ -15,12 +15,12 @@
 [![Install in 1 paste](https://img.shields.io/badge/Install-in_1_paste-0969DA?style=for-the-badge&logo=github&logoColor=white)](#-install)
 [![Follow @0xCodila](https://img.shields.io/badge/Follow-@0xCodila-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/intent/follow?screen_name=0xCodila)
 
-**[🚀 Install](#-install)** &nbsp;·&nbsp;
-**[🧭 Pick a skill](#-pick-a-skill)** &nbsp;·&nbsp;
-**[🧰 The 7 skills](#-the-7-skills)** &nbsp;·&nbsp;
-**[📜 Rules](#-the-agentsmd-rules)** &nbsp;·&nbsp;
-**[🔍 Sources](SOURCES.md)** &nbsp;·&nbsp;
-**[🧹 Uninstall](#-uninstall)**
+**[🚀&nbsp;Install](#-install)** &nbsp;·&nbsp;
+**[🧭&nbsp;Pick a skill](#-pick-a-skill)** &nbsp;·&nbsp;
+**[🧰&nbsp;The 7 skills](#-the-7-skills)** &nbsp;·&nbsp;
+**[📜&nbsp;Rules](#-the-agentsmd-rules)** &nbsp;·&nbsp;
+**[🔍&nbsp;Sources](SOURCES.md)** &nbsp;·&nbsp;
+**[🧹&nbsp;Uninstall](#-uninstall)**
 
 <sub>⭐ If this saves you tokens, star the repo so others can find it, and follow <a href="https://x.com/0xCodila">@0xCodila</a> for more Codex setups.</sub>
 
@@ -35,8 +35,8 @@ GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend: **7 Age
 - 🧰 **7 skills you call by name.** Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, pick the effort, check the result, and stop repeat mistakes.
 - 📜 **16 short hard rules for AGENTS.md**, added as one marked block. Your own lines stay.
 - 🧩 **A Codex profile**: `codex -p astra` runs `gpt-6.3-astra` at medium effort. Your `config.toml` is never touched.
-- 🔍 **Every rule has a source.** Quotes are copied word for word into [SOURCES.md](SOURCES.md), and the few rules that are our own are marked OURS there.
-- 🧪 **Tested** on Ubuntu and Windows on every push, and on macOS 15 by hand. Running the installer twice changes nothing, and the uninstaller removes it all.
+- 🔍 **Every rule has a source** in [SOURCES.md](SOURCES.md), with a link. The few rules that are our own are marked OURS there.
+- 🧪 **Tested** on Ubuntu and Windows on every push, and on macOS 15 (Intel) by hand. Running the installer twice changes nothing, and the uninstaller removes what it added.
 
 > [!TIP]
 > **Fastest way in:** paste the prompt from [Install](#-install) into Codex. It reads the installer before it runs it, then shows you what changed.
@@ -94,7 +94,7 @@ codex plugin add 101-percent-of-astra@51bodila
 
 Codex then lists the skills as `101-percent-of-astra:astra-task-brief` and so on. Pick one way to install, not both, or Codex lists every skill twice.
 
-**Requirements:** Codex CLI or the desktop app with access to GPT-6.3 Astra. Codex 0.134.0 and later read `codex -p astra` from the separate profile file this repo installs. `/goal` needs Codex 0.178.0 or newer. The plugin route was tested with Codex 0.178.0.
+**Requirements:** Codex CLI or the desktop app with access to GPT-6.3 Astra. `codex -p astra` needs Codex 0.134.0 or newer, which reads the separate profile file this repo installs. `/goal` needs Codex 0.178.0 or newer. The plugin route was tested with Codex 0.178.0.
 
 ## 💬 Use it
 
@@ -112,16 +112,16 @@ Then, in Codex:
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="skills/astra-tune-instructions/SKILL.md"><img src="assets/skills/astra-tune-instructions.png" width="96" alt="astra-tune-instructions"><br><sub><b>tune-instructions</b></sub></a><br><sub>Trims old rules</sub></td>
-<td align="center" width="25%"><a href="skills/astra-task-brief/SKILL.md"><img src="assets/skills/astra-task-brief.png" width="96" alt="astra-task-brief"><br><sub><b>task-brief</b></sub></a><br><sub>Writes the brief</sub></td>
-<td align="center" width="25%"><a href="skills/astra-spec-first/SKILL.md"><img src="assets/skills/astra-spec-first.png" width="96" alt="astra-spec-first"><br><sub><b>spec-first</b></sub></a><br><sub>Plans big builds</sub></td>
-<td align="center" width="25%"><a href="skills/astra-persistent-mode/SKILL.md"><img src="assets/skills/astra-persistent-mode.png" width="96" alt="astra-persistent-mode"><br><sub><b>persistent-mode</b></sub></a><br><sub>Runs long tasks</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-tune-instructions/SKILL.md"><img src="assets/skills/astra-tune-instructions.png" width="96" alt="astra-tune-instructions"><br><sub><b>tune-instructions</b></sub></a><br><sub>Trims old rules</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-task-brief/SKILL.md"><img src="assets/skills/astra-task-brief.png" width="96" alt="astra-task-brief"><br><sub><b>task-brief</b></sub></a><br><sub>Writes the brief</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-spec-first/SKILL.md"><img src="assets/skills/astra-spec-first.png" width="96" alt="astra-spec-first"><br><sub><b>spec-first</b></sub></a><br><sub>Plans big builds</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-persistent-mode/SKILL.md"><img src="assets/skills/astra-persistent-mode.png" width="96" alt="astra-persistent-mode"><br><sub><b>persistent-mode</b></sub></a><br><sub>Runs long tasks</sub></td>
 </tr>
 <tr>
-<td align="center" width="25%"><a href="skills/astra-pick-effort/SKILL.md"><img src="assets/skills/astra-pick-effort.png" width="96" alt="astra-pick-effort"><br><sub><b>pick-effort</b></sub></a><br><sub>Picks model and effort</sub></td>
-<td align="center" width="25%"><a href="skills/astra-verify-done/SKILL.md"><img src="assets/skills/astra-verify-done.png" width="96" alt="astra-verify-done"><br><sub><b>verify-done</b></sub></a><br><sub>Checks the result</sub></td>
-<td align="center" width="25%"><a href="skills/astra-retro/SKILL.md"><img src="assets/skills/astra-retro.png" width="96" alt="astra-retro"><br><sub><b>retro</b></sub></a><br><sub>Stops repeat mistakes</sub></td>
-<td align="center" width="25%"><a href="AGENTS.md"><img src="assets/skills/agents-md.png" width="96" alt="AGENTS.md"><br><sub><b>AGENTS.md rules</b></sub></a><br><sub>16 short hard rules</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-pick-effort/SKILL.md"><img src="assets/skills/astra-pick-effort.png" width="96" alt="astra-pick-effort"><br><sub><b>pick-effort</b></sub></a><br><sub>Picks model and effort</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-verify-done/SKILL.md"><img src="assets/skills/astra-verify-done.png" width="96" alt="astra-verify-done"><br><sub><b>verify-done</b></sub></a><br><sub>Checks the result</sub></td>
+<td align="center" valign="top" width="25%"><a href="skills/astra-retro/SKILL.md"><img src="assets/skills/astra-retro.png" width="96" alt="astra-retro"><br><sub><b>retro</b></sub></a><br><sub>Stops repeat mistakes</sub></td>
+<td align="center" valign="top" width="25%"><a href="AGENTS.md"><img src="assets/skills/agents-md.png" width="96" alt="AGENTS.md"><br><sub><b>AGENTS.md rules</b></sub></a><br><sub>16 short hard rules</sub></td>
 </tr>
 </table>
 
@@ -132,7 +132,7 @@ Then, in Codex:
 | `astra-spec-first` | You are building something new or big. It interviews you, writes a short spec, mocks up UI as HTML, then builds piece by piece. | Thariq Shihipar, Codex best practices |
 | `astra-persistent-mode` | A long, hard task that can check its own progress. It decides if Persistent mode fits, starts it the right way, and writes the brief. | OpenAI's Persistent mode docs, the Codex 0.178.0 release notes, Codex issue 68489 |
 | `astra-pick-effort` | You are choosing a model, effort or speed, or the cost looks wrong. | OpenAI's launch page, model selection guide and pricing |
-| `astra-verify-done` | At the end of a task. It runs the proof command, checks Done when item by item, and reviews the diff. | Codex best practices, OpenAI's Performance Factory and Afterlight write-ups |
+| `astra-verify-done` | At the end of a task. It runs the proof command, checks each "Done when" item, and reviews the diff. | Codex best practices, OpenAI's Performance Factory and Afterlight write-ups |
 | `astra-retro` | Codex made the same mistake twice. It adds one short line to AGENTS.md. | Codex best practices |
 
 Also included:
@@ -200,7 +200,7 @@ bash tests/test_install.sh .
 bash tests/test_uninstall.sh .
 ```
 
-On Windows, use `python` instead of `python3`, and run the PowerShell tests: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`, then the same with `tests\test_uninstall.ps1`. The checks need Python 3.8 or newer. GitHub Actions runs all of these on every push, on Ubuntu and on Windows (PowerShell 5.1, PowerShell 7 and Git Bash). The macOS run is started by hand from the Actions tab (workflow "macOS check"), because GitHub's Mac machines are often busy. It passed on macOS 15 with the bash that ships with macOS.
+On Windows, use `python` instead of `python3`, and run the PowerShell tests: `powershell -ExecutionPolicy Bypass -File tests\test_install.ps1`, then the same with `tests\test_uninstall.ps1`. The checks need Python 3.8 or newer. GitHub Actions runs all of these on every push, on Ubuntu and on Windows (PowerShell 5.1, PowerShell 7 and Git Bash). The macOS run is started by hand from the Actions tab (workflow "macOS check"), because GitHub's Mac machines are often busy. It passed on macOS 15 (Intel) with the bash that ships with macOS.
 
 ## 🌐 More repos
 
