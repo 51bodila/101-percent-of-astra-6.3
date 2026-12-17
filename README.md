@@ -105,7 +105,7 @@ Also included:
 
 ## Uninstall
 
-From the repo folder:
+From the repo folder (clone it again if you deleted it):
 
 ```
 bash uninstall.sh
