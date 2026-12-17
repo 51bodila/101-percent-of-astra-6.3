@@ -1,0 +1,29 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/validate.py
+      - run: python3 tests/check_skills.py .
+      - run: bash tests/test_install.sh .
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/validate.py
+      - run: python tests/check_skills.py .
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_install.ps1
+      - run: pwsh -NoProfile -File tests/test_install.ps1
