@@ -45,10 +45,19 @@ snapall() { # everything, backups included, directories too
       else echo "F $p $(cksum < "$p")"; fi
     done )
 }
+# Only the paths the installers can write. Codex itself writes sessions and logs
+# under ~/.codex all the time, so a snapshot of the whole folder would fail on any
+# computer where Codex is running.
 real_snap() {
-  local d
-  for d in .codex .agents; do
-    if [ -n "$REAL_HOME" ] && [ -e "$REAL_HOME/$d" ]; then snapall "$REAL_HOME/$d"; fi
+  [ -n "$REAL_HOME" ] || return 0
+  local p
+  for p in "$REAL_HOME/.codex/AGENTS.md" "$REAL_HOME/.codex/AGENTS.override.md" \
+           "$REAL_HOME/.codex/astra.config.toml" "$REAL_HOME/.codex/config.toml" \
+           "$REAL_HOME"/.codex/*.bak-101-percent-of-astra-6.3-* \
+           "$REAL_HOME"/.agents/skills/astra-* "$REAL_HOME/.agents/skills-backup"; do
+    if [ -L "$p" ]; then echo "L $p -> $(readlink "$p") $(cksum < "$p" 2>/dev/null)"
+    elif [ -d "$p" ]; then echo "D $p"; snapall "$p"
+    elif [ -e "$p" ]; then echo "F $p $(cksum < "$p")"; fi
   done
 }
 repo_snap() { ( cd "$REPO" && find . -path ./.git -prune -o -type f -print | LC_ALL=C sort | while IFS= read -r p; do echo "$p $(cksum < "$p")"; done ); }
