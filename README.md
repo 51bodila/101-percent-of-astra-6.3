@@ -32,7 +32,7 @@
 
 GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend: **16 Agent Skills, one block of AGENTS.md rules and one Codex profile**, in one install.
 
-- 🧰 **16 skills you call by name.** Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, push one number overnight, pick the effort, check the result, stop repeat mistakes, keep a project wiki, split work across agents, build a UI, check motion, refactor safely, review with your own rules, test your rules and skills, and find security holes.
+- 🧰 **16 skills Codex opens on its own.** A table in AGENTS.md tells it which skill fits which task, and you can still call one by name. Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, push one number overnight, pick the effort, check the result, stop repeat mistakes, keep a project wiki, split work across agents, build a UI, check motion, refactor safely, review with your own rules, test your rules and skills, and find security holes.
 - 📜 **19 short hard rules for AGENTS.md**, added as one marked block. Your own lines stay.
 - 🧩 **A Codex profile**: `codex -p astra` runs `gpt-6.3-astra` at medium effort. Your `config.toml` is never touched.
 - 🔍 **Every rule has a source** in [SOURCES.md](SOURCES.md), with a link. The few rules that are our own are marked OURS there.
