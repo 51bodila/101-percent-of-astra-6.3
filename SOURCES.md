@@ -105,6 +105,7 @@ Every rule in this repo comes from one of the sources below, checked on 17 and 1
 - In `$astra-subagents`: start with 2 to 4 agents, the 15-line cap on what an agent returns, the build-split example, and `max_concurrent_threads_per_session = 4`. In `$astra-refactor`: the per-pass steps and the ExecPlan template. In the profile: the optional `model_auto_compact_token_limit = 250000` line (Flavio Copes measured the 272,000-token price step: https://flaviocopes.com/gpt-6-3-astra).
 - Installer design: a separate profile file, one marked block in AGENTS.md, backups of anything that differs, and a second run that changes nothing.
 - In `$astra-overnight`: the token budget line, the morning report and the full test run on the best commit. In `$astra-wiki`: the page types for a code project and the rule that the code and the tests win over the wiki. The AGENTS.md line to read `docs/wiki/index.md` first follows Karpathy's point that AGENTS.md is the wiki's schema.
+- AGENTS.md: open no skill and start no subagent on a small, clear task; start subagents only when the user asks; the choice of the 9 skills that load only by name (Codex's `policy: allow_implicit_invocation: false` in their agents/openai.yaml).
 
 ## Not used
 

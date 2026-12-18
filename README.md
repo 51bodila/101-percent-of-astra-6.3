@@ -22,7 +22,7 @@
 **[🔍&nbsp;Sources](SOURCES.md)** &nbsp;·&nbsp;
 **[🧹&nbsp;Uninstall](#-uninstall)**
 
-<sub>⭐ If this saves you tokens, star the repo so others can find it, and follow <a href="https://x.com/0xCodila">@0xCodila</a> for more Codex setups.</sub>
+<sub>⭐ If this helps you, star the repo so others can find it, and follow <a href="https://x.com/0xCodila">@0xCodila</a> for more Codex setups.</sub>
 
 </div>
 
@@ -32,9 +32,9 @@
 
 GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend: **16 Agent Skills, one block of AGENTS.md rules and one Codex profile**, in one install.
 
-- 🧰 **16 skills Codex opens on its own.** A table in AGENTS.md tells it which skill fits which task, and you can still call one by name. Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, push one number overnight, pick the effort, check the result, stop repeat mistakes, keep a project wiki, split work across agents, build a UI, check motion, refactor safely, review with your own rules, test your rules and skills, and find security holes.
-- 📜 **19 short hard rules for AGENTS.md**, added as one marked block. Your own lines stay.
-- 🧩 **A Codex profile**: `codex -p astra` runs `gpt-6.3-astra` at medium effort. Your `config.toml` is never touched.
+- 🧰 **16 skills that stay out of the way.** On a small task Codex opens none of them. On big work, AGENTS.md points Codex to the matching skill: a UI, motion, a big refactor, a PR review, a security check or a big new build. The other 9 load only when you call them by name, so they cost nothing until then. Trim old prompts, brief a task, plan a big build, run a long task in Persistent mode, push one number overnight, pick the effort, check the result, stop repeat mistakes, keep a project wiki, split work across agents, build a UI, check motion, refactor safely, review with your own rules, test your rules and skills, and find security holes.
+- 📜 **10 short rules for AGENTS.md**, added as one marked block. Short on purpose, because Codex reads AGENTS.md on every request. Your own lines stay.
+- 🧩 **A Codex profile**: `codex -p astra` runs `gpt-6.3-astra` at medium effort, which OpenAI's launch page says "achieves the highest scores and the lowest cost per task across key benchmarks". Your `config.toml` is never touched.
 - 🔍 **Every rule has a source** in [SOURCES.md](SOURCES.md), with a link. The few rules that are our own are marked OURS there.
 - 🧪 **Tested** on Ubuntu and Windows on every push, and on macOS 15 (Intel) by hand. Running the installer twice changes nothing, and the uninstaller removes what it added.
 
@@ -66,7 +66,7 @@ GPT-6.3 Astra, set up the way OpenAI's own docs and engineers recommend: **16 Ag
 | Check that a rule or a skill actually helps | `$astra-evals` |
 | Find security holes and keep secrets away from the agent | `$astra-security` |
 
-Always name the skill with `$`. That is how Codex knows to load it.
+Type the `$` name to load any skill yourself. Nine of them (tune-instructions, task-brief, persistent-mode, overnight, pick-effort, verify-done, retro, wiki and evals) load only this way, so they cost nothing until you call them.
 
 ## 🚀 Install
 
@@ -114,8 +114,8 @@ codex -p astra
 Then, in Codex:
 
 1. `$astra-tune-instructions` once, on your existing AGENTS.md and prompts.
-2. `$astra-task-brief fix the failing login test` for each real task.
-3. `$astra-verify-done` before you accept the result.
+2. Work as usual. On a small task Codex opens no skill; on big work it opens the matching one.
+3. `$astra-verify-done` before you accept a big change.
 
 ## 🧰 The 16 skills
 

@@ -1,6 +1,6 @@
 {
   "name": "101-percent-of-astra",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Sixteen Agent Skills that set up GPT-6.3 Astra in Codex the way OpenAI's docs and engineers recommend.",
   "author": { "name": "51bodila", "url": "https://github.com/51bodila" },
   "homepage": "https://github.com/51bodila/101-percent-of-astra-6.3",
