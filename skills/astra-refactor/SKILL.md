@@ -5,7 +5,7 @@ description: Refactor or migrate code with GPT-6.3 Astra without breaking it. St
 
 # Refactor and migrate with Astra 6.3
 
-Codex shows the model only skill names, so call this skill by name: `$astra-refactor ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-refactor ...`.
 
 ## 1. Before you touch code
 

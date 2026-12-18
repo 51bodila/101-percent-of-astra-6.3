@@ -2,7 +2,7 @@
 
 OpenAI has no motion design guide. This skill combines the GPT-6.3 Astra guide's lines on motion, OpenAI's Afterlight write-up, and three plugins from github.com/openai/plugins: game-studio (OpenAI, MIT), hyperframes (HeyGen, Apache-2.0) and remotion (MIT). Install them with `/plugins` in Codex.
 
-Codex shows the model only skill names, so call this skill by name: `$astra-motion ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-motion ...`.
 
 ## Sources
 

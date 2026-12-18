@@ -1,6 +1,6 @@
 # About this skill
 
-Codex shows the model only skill names, so call this skill by name: `$astra-security ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-security ...`.
 
 ## Sources
 

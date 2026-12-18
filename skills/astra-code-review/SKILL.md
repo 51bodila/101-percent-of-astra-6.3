@@ -5,7 +5,7 @@ description: Make Codex review pull requests with your project's own rules. Writ
 
 # Review code with your own rules
 
-Codex shows the model only skill names, so call this skill by name: `$astra-code-review ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-code-review ...`.
 
 ## 1. Pick the rules
 

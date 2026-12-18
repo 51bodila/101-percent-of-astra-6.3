@@ -8,4 +8,4 @@ This skill follows OpenAI's build-web-apps plugin (MIT). Install it with `/plugi
 - Afterlight write-up: developers.openai.com/blog/building-afterlight-with-astra
 - GPT-6.3 Astra guide: developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra
 
-Codex shows the model only skill names, so call this skill by name: `$astra-ui ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-ui ...`.

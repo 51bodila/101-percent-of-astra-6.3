@@ -1,6 +1,6 @@
 # Ask for it in plain words
 
-Codex shows the model only skill names, so call this skill by name: `$astra-subagents ...`.
+Codex can open this skill on its own. You can also call it by name: `$astra-subagents ...`.
 
 Codex docs: "Ask for subagents or parallel agent work directly." Phrases that work: "spawn two agents", "delegate this work in parallel", "use one agent per point".
 
