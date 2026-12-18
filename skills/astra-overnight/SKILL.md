@@ -29,7 +29,7 @@ Agree on each item and put it in the brief below.
    ```
    commit	metric	seconds	status	description
    ```
-7. **Budget:** a time budget for the night, and a token budget if you want a hard cap.
+7. **Budget:** a time budget for the night, and a requested token budget.
 8. **No new packages,** and no network calls the project doesn't already make.
 
 Then run the baseline. Karpathy: "Your very first run should always be to establish the baseline". Log it with status `keep` and description `baseline`.
@@ -44,7 +44,7 @@ Repeat until the budget ends:
 4. Run the metric command with all output going to `run.log`. Karpathy: "do NOT use tee or let output flood your context".
 5. Read the number from `run.log`. No number means the try crashed: read the last 50 lines of `run.log`.
 6. Add one row to `results.tsv`: commit, number, seconds, status (`keep`, `discard` or `crash`) and what you tried.
-7. Better: keep the commit and build on it. Equal or worse: `git reset --hard` to the last kept commit.
+7. Better: keep the commit and build on it. Equal or worse: check the branch, HEAD and that there are no unrelated changes, then `git reset --keep` to the last kept commit.
 
 - **Crash:** fix a typo or a missing import and run again. If the idea itself is broken, log `crash` and move on.
 - **Over the hard limit:** kill the run, log `crash`, reset.
@@ -62,7 +62,7 @@ Stop only when:
 ## Start it in Codex
 
 - Codex CLI 0.178.0 or newer: run `/goal` on its own, then send the brief below. See `$astra-persistent-mode`.
-- For a hard cap on spend, put a token budget in the brief. Codex sets a goal token budget only when you ask for one, and the goal stops with the status `budget_limited` when it runs out.
+- A budget written only in the prompt is advisory. To stop at a token budget, ask for one when you set the goal. Codex sets a goal token budget only when you ask for one, and the goal stops with the status `budget_limited` when it runs out.
 - Tell the user before you start: a night of tries uses a lot of tokens.
 
 ## Brief template
@@ -79,7 +79,7 @@ Log: results.tsv, untracked: commit, metric, seconds, status, description.
 Time budget: until <time> (about <N> h).
 Token budget: <N> tokens.
 First run: the baseline, unchanged.
-Keep a change only if the number gets better, or stays equal with less code. Otherwise git reset --hard to the last kept commit.
+Keep a change only if the number gets better, or stays equal with less code. Otherwise check the branch and HEAD, then git reset --keep to the last kept commit.
 Don't stop to ask if you should continue.
 ```
 

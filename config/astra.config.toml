@@ -8,3 +8,9 @@ model = "gpt-6.3-astra"
 # scores and the lowest cost per task across key benchmarks". Go to high,
 # xhigh or max only when your own tests show a clear benefit.
 model_reasoning_effort = "medium"
+
+# Optional, for API-key users only. Flavio Copes measured a price step at
+# 272,000 input tokens: past it the whole request is billed at the higher rate
+# (flaviocopes.com/gpt-6-3-astra). Compacting earlier keeps each request under
+# it. 250000 is our number, not OpenAI's. On a ChatGPT plan, leave this off.
+# model_auto_compact_token_limit = 250000

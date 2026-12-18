@@ -7,7 +7,7 @@ description: Keep a project wiki in docs/wiki that Codex reads before a task and
 
 Based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea file. Its point: the model keeps a wiki of markdown pages up to date, so "The knowledge is compiled once and then *kept current*, not re-derived on every query." His gist is an idea, not code, and has no license. This skill is our own version of it for a code project.
 
-Each Codex chat starts from zero. AGENTS.md holds the short hard rules. The wiki holds the rest: why things are the way they are, what broke before and how to run what. In his gist, AGENTS.md is the "schema" that tells the model how the wiki works.
+A new Codex chat does not see earlier chats. Local memories, when turned on, carry only part of what they learned, so keep shared project knowledge in the repository. AGENTS.md holds the short hard rules. The wiki holds the rest: why things are the way they are, what broke before and how to run what. In his gist, AGENTS.md is the "schema" that tells the model how the wiki works.
 
 ## Layout
 
