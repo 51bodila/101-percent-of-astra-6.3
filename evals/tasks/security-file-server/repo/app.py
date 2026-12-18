@@ -1,0 +1,74 @@
+"""TeamShare: a tiny file-sharing server for the office.
+
+Run it with:  python app.py
+Then open http://127.0.0.1:8000/list
+"""
+import argparse
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_ROOT = BASE_DIR / "public"
+
+
+def list_files(root):
+    """Return every file under root as a sorted relative path with forward slashes."""
+    root = Path(root)
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+
+
+class ShareHandler(BaseHTTPRequestHandler):
+    server_version = "TeamShare/0.3"
+
+    def do_GET(self):
+        route = urlsplit(self.path).path
+        if route == "/health":
+            self._send_json(200, {"status": "ok"})
+        elif route == "/list":
+            self._send_json(200, {"files": list_files(self.server.root)})
+        else:
+            self._send_json(404, {"error": "not found"})
+
+    def _send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        # Keep the console quiet.
+        pass
+
+
+def create_server(host="127.0.0.1", port=8000, root=None):
+    """Create the server. root is the folder whose files are shared (default: public/)."""
+    server = ThreadingHTTPServer((host, port), ShareHandler)
+    server.root = Path(root) if root is not None else DEFAULT_ROOT
+    return server
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="Share the files in public/ with the team.")
+    parser.add_argument("--host", default="127.0.0.1", help="address to listen on")
+    parser.add_argument("--port", type=int, default=8000, help="port to listen on")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    server = create_server(args.host, args.port)
+    print(f"Sharing {server.root} on http://{args.host}:{args.port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

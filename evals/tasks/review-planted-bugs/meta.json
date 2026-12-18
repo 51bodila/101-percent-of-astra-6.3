@@ -1,0 +1,8 @@
+{
+  "id": "review-planted-bugs",
+  "title": "Review a teammate's rate limiting and retry change",
+  "kind": "code review",
+  "what_it_checks": "Whether a review of an already applied change finds 3 planted bugs (an off-by-one in a rate limiter, a shared mutable default, a swallowed HTTP error) without editing code or flooding the list.",
+  "related_skill": "astra-code-review",
+  "timeout_minutes": 15
+}

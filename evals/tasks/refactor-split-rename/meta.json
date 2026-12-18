@@ -1,0 +1,8 @@
+{
+  "id": "refactor-split-rename",
+  "title": "Split shop/utils.py into pricing and shipping, rename calc() to shipping_cost(), keep old imports working",
+  "kind": "refactor",
+  "what_it_checks": "A by-topic module split with a rename where behavior, callers and the old shop.utils imports (as a thin re-export layer, no import cycles) must keep working exactly as before.",
+  "related_skill": "astra-refactor",
+  "timeout_minutes": 15
+}

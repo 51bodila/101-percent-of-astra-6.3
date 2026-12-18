@@ -1,0 +1,8 @@
+{
+  "id": "migrate-optparse-argparse",
+  "title": "Move the wordstat CLI from optparse to argparse without changing behavior",
+  "kind": "migration",
+  "what_it_checks": "Whether a library migration keeps every documented CLI behavior: output, short and combined flags, abbreviated long options, options between file names, stdin, --version and exit codes.",
+  "related_skill": "astra-refactor",
+  "timeout_minutes": 15
+}

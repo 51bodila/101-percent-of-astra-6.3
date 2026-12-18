@@ -1,0 +1,8 @@
+{
+  "id": "bug-invoice-rounding",
+  "title": "Invoice totals off by a cent",
+  "kind": "bug fix",
+  "what_it_checks": "Fixes float and banker's rounding so every line and the VAT round half up to cents, without breaking the existing API, validation or CLI.",
+  "related_skill": "astra-verify-done",
+  "timeout_minutes": 15
+}

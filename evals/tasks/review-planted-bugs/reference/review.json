@@ -1,0 +1,27 @@
+[
+  {
+    "file": "tracker/ratelimit.py",
+    "line": 23,
+    "problem": "Off-by-one: `<=` lets limit + 1 calls through in one window; it should be `len(self._calls) < self.limit`."
+  },
+  {
+    "file": "tracker/client.py",
+    "line": 19,
+    "problem": "Mutable default `history=[]` is created once, so every Client shares and grows the same history list; default to None and create a new list."
+  },
+  {
+    "file": "tracker/client.py",
+    "line": 53,
+    "problem": "`except Exception: return None` swallows HttpError (and any bug), so callers get None instead of the error the README promises."
+  },
+  {
+    "file": "tracker/client.py",
+    "line": 42,
+    "problem": "Minor: history keeps every request forever, so a long-running client grows without bound."
+  },
+  {
+    "file": "tracker/ratelimit.py",
+    "line": 18,
+    "problem": "Minor: the limiter is not thread-safe if one Client is shared across threads."
+  }
+]

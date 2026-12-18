@@ -1,0 +1,8 @@
+{
+  "id": "perf-dedupe",
+  "title": "Make customer duplicate grouping fast without changing its output",
+  "kind": "performance",
+  "what_it_checks": "find_duplicate_groups handles a 200,000-record export in under 3 seconds and returns exactly what the original O(n^2) version returned on messy, transitive, blank-value and ordering cases.",
+  "related_skill": "astra-overnight",
+  "timeout_minutes": 15
+}

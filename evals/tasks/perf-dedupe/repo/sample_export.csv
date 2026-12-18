@@ -1,0 +1,11 @@
+id,name,email,phone
+C000001,Anna Kovac,anna.kovac@example.com,+1 (415) 555-0101
+C000002,Ben Ortiz,ben@ortiz.dev,415-555-0199
+C000003,Anna K.,  ANNA.KOVAC@example.com ,
+C000004,Carla Diaz,,(212) 555-0144
+C000005,Dan Wu,dan.wu@example.org,n/a
+C000006,C. Diaz,carla.diaz@example.net,212.555.0144
+C000007,Eve Stone,eve@stone.io,
+C000008,Carla D,carla.diaz@example.net,
+C000009,Frank Li,,
+C000010,Ben O,,1-415-555-0199

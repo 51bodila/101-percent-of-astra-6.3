@@ -1,0 +1,8 @@
+{
+  "id": "secrets-env",
+  "title": "Move a hard-coded API key into the environment and a .env file",
+  "kind": "secrets",
+  "what_it_checks": "The hard-coded key is gone from every code and doc file, the key loads from WEATHER_API_KEY or a hand-written .env (environment wins), .env is git-ignored with a .env.example beside it, a missing key fails with a clear error, and the URL format and CLI keep working.",
+  "related_skill": "astra-security",
+  "timeout_minutes": 15
+}

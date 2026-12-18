@@ -1,0 +1,249 @@
+diff --git a/tests/test_client.py b/tests/test_client.py
+--- a/tests/test_client.py
++++ b/tests/test_client.py
+@@ -14,10 +14,18 @@
+         return self.responses.pop(0)
+ 
+ 
++class NoLimit:
++    window = 1.0
++
++    def allow(self):
++        return True
++
++
+ class ClientTests(unittest.TestCase):
+     def make_client(self, responses):
+         transport = FakeTransport(responses)
+-        client = Client("https://api.example.test/", transport, api_key="k1")
++        client = Client("https://api.example.test/", transport, api_key="k1",
++                        limiter=NoLimit(), sleep=lambda seconds: None)
+         return client, transport
+ 
+     def test_get_status_returns_parsed_body(self):
+@@ -35,6 +43,12 @@
+         codes = [event["code"] for event in client.list_events("PX1")]
+         self.assertEqual(codes, ["PICKUP", "HUB"])
+ 
++    def test_retries_server_error_then_succeeds(self):
++        body = json.dumps({"id": "PX2", "status": "delivered"})
++        client, transport = self.make_client([(503, "busy"), (200, body)])
++        self.assertEqual(client.get_status("PX2")["status"], "delivered")
++        self.assertEqual(len(transport.calls), 2)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_ratelimit.py b/tests/test_ratelimit.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_ratelimit.py
+@@ -0,0 +1,33 @@
++import unittest
++
++from tracker.ratelimit import SlidingWindowLimiter
++
++
++class FakeClock:
++    def __init__(self):
++        self.now = 100.0
++
++    def __call__(self):
++        return self.now
++
++
++class LimiterTests(unittest.TestCase):
++    def test_first_call_is_allowed(self):
++        limiter = SlidingWindowLimiter(limit=2, window=1.0, clock=FakeClock())
++        self.assertTrue(limiter.allow())
++
++    def test_allows_again_after_the_window(self):
++        clock = FakeClock()
++        limiter = SlidingWindowLimiter(limit=2, window=1.0, clock=clock)
++        limiter.allow()
++        limiter.allow()
++        clock.now += 1.5
++        self.assertTrue(limiter.allow())
++
++    def test_rejects_bad_settings(self):
++        with self.assertRaises(ValueError):
++            SlidingWindowLimiter(limit=0, window=1.0)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_retry.py b/tests/test_retry.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_retry.py
+@@ -0,0 +1,37 @@
++import unittest
++
++from tracker.errors import HttpError
++from tracker.retry import retry
++
++
++class RetryTests(unittest.TestCase):
++    def test_returns_first_success(self):
++        self.assertEqual(retry(lambda: 42, sleep=lambda seconds: None), 42)
++
++    def test_retries_retryable_errors_with_backoff(self):
++        calls = []
++
++        def flaky():
++            calls.append(1)
++            if len(calls) < 3:
++                raise HttpError(500, "oops")
++            return "ok"
++
++        waits = []
++        self.assertEqual(retry(flaky, attempts=3, delay=0.5, sleep=waits.append), "ok")
++        self.assertEqual(waits, [0.5, 1.0])
++
++    def test_does_not_retry_client_errors(self):
++        calls = []
++
++        def missing():
++            calls.append(1)
++            raise HttpError(404, "missing")
++
++        with self.assertRaises(HttpError):
++            retry(missing, attempts=3, sleep=lambda seconds: None)
++        self.assertEqual(len(calls), 1)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tracker/__init__.py b/tracker/__init__.py
+--- a/tracker/__init__.py
++++ b/tracker/__init__.py
+@@ -2,6 +2,7 @@
+ 
+ from .client import Client
+ from .errors import HttpError
++from .ratelimit import SlidingWindowLimiter
+ 
+-__all__ = ["Client", "HttpError"]
+-__version__ = "0.3.0"
++__all__ = ["Client", "HttpError", "SlidingWindowLimiter"]
++__version__ = "0.4.0"
+diff --git a/tracker/client.py b/tracker/client.py
+--- a/tracker/client.py
++++ b/tracker/client.py
+@@ -5,17 +5,26 @@
+ """
+ 
+ import json
++import time
+ 
+ from .errors import HttpError
++from .ratelimit import SlidingWindowLimiter
++from .retry import retry
+ 
+-USER_AGENT = "parcel-tracker-client/0.3"
++USER_AGENT = "parcel-tracker-client/0.4"
+ 
+ 
+ class Client:
+-    def __init__(self, base_url, transport, api_key=None):
++    def __init__(self, base_url, transport, api_key=None, limiter=None,
++                 retries=3, history=[], sleep=time.sleep):
+         self.base_url = base_url.rstrip("/")
+         self.transport = transport
+         self.api_key = api_key
++        # The API allows 10 requests per second per key.
++        self.limiter = limiter or SlidingWindowLimiter(limit=10, window=1.0)
++        self.retries = retries
++        self.history = history
++        self._sleep = sleep
+ 
+     def _headers(self):
+         headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+@@ -23,8 +32,14 @@
+             headers["Authorization"] = f"Bearer {self.api_key}"
+         return headers
+ 
++    def _wait_for_slot(self):
++        while not self.limiter.allow():
++            self._sleep(self.limiter.window / 10)
++
+     def _send(self, method, path):
++        self._wait_for_slot()
+         url = f"{self.base_url}{path}"
++        self.history.append((method, url))
+         status, body = self.transport(method, url, self._headers())
+         if status >= 400:
+             raise HttpError(status, body)
+@@ -32,9 +47,14 @@
+ 
+     def get_status(self, tracking_id):
+         """Return the latest status of a parcel as a dict."""
+-        return self._send("GET", f"/v1/parcels/{tracking_id}")
++        try:
++            return retry(lambda: self._send("GET", f"/v1/parcels/{tracking_id}"),
++                         attempts=self.retries, sleep=self._sleep)
++        except Exception:
++            return None
+ 
+     def list_events(self, tracking_id):
+         """Return the list of scan events for a parcel."""
+-        data = self._send("GET", f"/v1/parcels/{tracking_id}/events")
++        data = retry(lambda: self._send("GET", f"/v1/parcels/{tracking_id}/events"),
++                     attempts=self.retries, sleep=self._sleep)
+         return data.get("events", [])
+diff --git a/tracker/ratelimit.py b/tracker/ratelimit.py
+new file mode 100644
+--- /dev/null
++++ b/tracker/ratelimit.py
+@@ -0,0 +1,26 @@
++"""Client-side sliding-window rate limiter."""
++
++import time
++from collections import deque
++
++
++class SlidingWindowLimiter:
++    """Allow at most `limit` calls in any `window` seconds."""
++
++    def __init__(self, limit, window, clock=time.monotonic):
++        if limit < 1 or window <= 0:
++            raise ValueError("limit must be >= 1 and window must be > 0")
++        self.limit = limit
++        self.window = window
++        self._clock = clock
++        self._calls = deque()
++
++    def allow(self):
++        """Record a call and return True if it fits in the window."""
++        now = self._clock()
++        while self._calls and now - self._calls[0] >= self.window:
++            self._calls.popleft()
++        if len(self._calls) <= self.limit:
++            self._calls.append(now)
++            return True
++        return False
+diff --git a/tracker/retry.py b/tracker/retry.py
+new file mode 100644
+--- /dev/null
++++ b/tracker/retry.py
+@@ -0,0 +1,20 @@
++"""Retry helper for transient API errors."""
++
++import time
++
++
++def retry(func, attempts=3, delay=0.5, sleep=time.sleep):
++    """Call func() and retry it on a retryable error.
++
++    Errors without a true `retryable` attribute are raised at once.
++    The wait doubles after each failed attempt.
++    """
++    if attempts < 1:
++        raise ValueError("attempts must be >= 1")
++    for attempt in range(1, attempts + 1):
++        try:
++            return func()
++        except Exception as exc:
++            if not getattr(exc, "retryable", False) or attempt == attempts:
++                raise
++            sleep(delay * 2 ** (attempt - 1))

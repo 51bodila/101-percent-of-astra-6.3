@@ -1,0 +1,1 @@
+find_duplicate_groups in dedupe.py takes forever on our 200,000-row customer export. Yesterday we let it run for half an hour and it still hadn't finished. Please make it fast. The output has to stay exactly the same as it is now (same groups, same ids, same order), because the CRM merge tool reads it as is.

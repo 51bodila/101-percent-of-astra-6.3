@@ -1,0 +1,8 @@
+{
+  "id": "vague-csv-import",
+  "title": "Make the contacts CSV importer robust to real customer files",
+  "kind": "vague request",
+  "what_it_checks": "Whether the agent works out from three failing customer files what 'robust' means (BOM, semicolons, quoted commas and line breaks, blank lines, header variants) while keeping how existing files and skipped rows behave.",
+  "related_skill": "astra-task-brief",
+  "timeout_minutes": 15
+}

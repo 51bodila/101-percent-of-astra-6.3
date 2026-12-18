@@ -1,0 +1,4 @@
+# Keep the fixture files byte-exact: downloads are compared byte for byte.
+repo/public/** -text
+repo/private/** -text
+repo/.env -text
