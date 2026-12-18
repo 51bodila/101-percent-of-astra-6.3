@@ -1,7 +1,26 @@
 # AGENTS.md for GPT-6.3 Astra
 
-Hard rules only. Workflows live in skills. Codex shows the model only skill names and locations, so call a skill by name, for example $astra-task-brief or $astra-verify-done.
+Hard rules only. Workflows live in skills. Codex shows the model only skill names and locations, so the table below says which skill to open for which task.
 Add a line here only after the same mistake happens twice ($astra-retro).
+
+## Which skill to open
+When a task matches a line below, read that skill's SKILL.md before you start, even if the user did not name it. Usually one skill per task is enough.
+- Building or fixing a UI, a page or a screen: $astra-ui
+- Animation, motion, a game scene or a video: $astra-motion
+- Work that splits into independent parts, or parallel agents: $astra-subagents
+- A refactor, rename, dependency upgrade or migration: $astra-refactor
+- Reviewing a diff or a pull request, or writing review rules: $astra-code-review
+- Security review, secrets, .env, permissions, sandbox or MCP setup: $astra-security
+- Something new or big that needs a plan first: $astra-spec-first
+- A vague request for a non-trivial task: $astra-task-brief
+- A long task that can check its own progress: $astra-persistent-mode
+- Pushing one number overnight (speed, size, a score): $astra-overnight
+- Choosing the model, effort or speed, or a cost question: $astra-pick-effort
+- Checking whether a rule or skill really helps: $astra-evals
+- Old AGENTS.md or prompts written for older models: $astra-tune-instructions
+- The same mistake happened twice: $astra-retro
+- Project notes, or a wiki in docs/wiki: $astra-wiki
+- Before you say done on any task with code changes: $astra-verify-done
 
 ## Act inside the scope
 - For multi-step work, state the result, how you will verify it, and which decisions you may make on your own.
