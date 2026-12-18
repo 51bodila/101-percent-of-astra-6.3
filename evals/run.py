@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import platform
@@ -421,10 +422,29 @@ def score(task: dict, work: Path, job_dir: Path) -> dict:
     return {"total": 0, "passed": 0, "failed": [], "error": "no score: " + tail}
 
 
+def neutral_name(job_id: str) -> str:
+    """Folder name that says nothing about the task or the arm (Codex sees its own path)."""
+    return "p" + hashlib.sha1(job_id.encode("utf-8")).hexdigest()[:8]
+
+
+PEEK_MARKERS = ("evals/tasks/", "/hidden/test_hidden", "/reference/")
+
+
+def peeked(events_path: Path) -> bool:
+    """True if Codex's commands or reads touched the task sources (hidden tests or reference)."""
+    try:
+        text = events_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    norm = text.replace("\\\\", "/").replace("\\", "/").lower()
+    root = REPO_ROOT.as_posix().lower()
+    return root in norm or any(m in norm for m in PEEK_MARKERS)
+
+
 def run_job(job: dict, args, codex_cmd: list, codex_home: Path, skills_off, out_dir: Path) -> dict:
     task, arm, run_no = job["task"], job["arm"], job["run"]
     job_dir = job["job_dir"]
-    work = job_dir / "work"
+    work = job_dir / "project"
     started = dt.datetime.now().isoformat(timespec="seconds")
     record = {
         "job": job["id"], "task": task["id"], "arm": arm, "run": run_no,
@@ -488,6 +508,10 @@ def run_job(job: dict, args, codex_cmd: list, codex_home: Path, skills_off, out_
             "checks_passed": passed,
             "checks_total": total,
             "checks_failed": result.get("failed", [])[:20],
+            "extra_passed": int(result.get("extra_passed") or 0),
+            "extra_total": int(result.get("extra_total") or 0),
+            "extra_failed": result.get("extra_failed", [])[:20],
+            "peeked": peeked(job_dir / "events.jsonl"),
             "score_error": result.get("error"),
             "input_tokens": metrics["input_tokens"],
             "cached_input_tokens": metrics["cached_input_tokens"],
@@ -547,12 +571,14 @@ def mean(values):
 
 
 def group_stats(recs: list) -> dict:
-    done = [r for r in recs if r.get("status") in ("ok", "timeout", "codex_error")]
+    done = [r for r in recs if r.get("status") in ("ok", "timeout") and not r.get("peeked")]
     share = [r["checks_passed"] / r["checks_total"] if r.get("checks_total") else 0.0 for r in done]
+    extra = [r["extra_passed"] / r["extra_total"] for r in done if r.get("extra_total")]
     return {
         "runs": len(done),
         "solved": sum(1 for r in done if r.get("solved")),
         "hidden_checks_passed": mean(share),
+        "extra_checks_passed": mean(extra),
         "minutes": mean([r.get("minutes") for r in done]),
         "input_tokens": mean([r.get("input_tokens") for r in done]),
         "cached_input_tokens": mean([r.get("cached_input_tokens") for r in done]),
@@ -563,6 +589,7 @@ def group_stats(recs: list) -> dict:
         "tests_added": mean([r.get("tests_added") for r in done]),
         "timeouts": sum(1 for r in done if r.get("status") == "timeout"),
         "errors": sum(1 for r in recs if r.get("status") in ("codex_error", "harness_error")),
+        "peeked": sum(1 for r in recs if r.get("peeked")),
     }
 
 
@@ -594,17 +621,17 @@ def write_summary(out_dir: Path, header: dict, tasks: list, arms: list) -> dict:
     data = {"header": header, "per_task": per_task, "overall": overall}
     (out_dir / "summary.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
-    cols = ["Task", "Setup", "Runs", "Solved", "Hidden checks passed", "Minutes",
+    cols = ["Task", "Setup", "Runs", "Solved", "Hidden checks passed", "Extra checks", "Minutes",
             "Input tokens", "Cached input", "Output tokens", "Fresh tokens",
-            "Commands", "Ran tests", "Tests added", "Timeouts", "Errors"]
+            "Commands", "Ran tests", "Tests added", "Timeouts", "Errors (left out)", "Peeked (left out)"]
 
     def row(name, arm, s):
         return [name, ARM_LABEL.get(arm, arm), str(s["runs"]), f"{s['solved']}/{s['runs']}",
-                fmt_pct(s["hidden_checks_passed"]), fmt_num(s["minutes"], 1),
+                fmt_pct(s["hidden_checks_passed"]), fmt_pct(s["extra_checks_passed"]), fmt_num(s["minutes"], 1),
                 fmt_num(s["input_tokens"]), fmt_num(s["cached_input_tokens"]),
                 fmt_num(s["output_tokens"]), fmt_num(s["fresh_tokens"]),
                 fmt_num(s["commands"], 1), fmt_pct(s["ran_tests"]), fmt_num(s["tests_added"], 1),
-                str(s["timeouts"]), str(s["errors"])]
+                str(s["timeouts"]), str(s["errors"]), str(s["peeked"])]
 
     lines = ["# Eval results: Codex with and without the repo", ""]
     for k, v in header.items():
@@ -631,7 +658,11 @@ def write_summary(out_dir: Path, header: dict, tasks: list, arms: list) -> dict:
         "Columns: Solved = runs where every hidden check passed. Hidden checks passed = average share "
         "of hidden checks passed. Fresh tokens = input - cached input + output (output includes reasoning). "
         "Ran tests = share of runs where Codex ran a test command. Tests added = new `def test` functions. "
-        "Numbers are averages per run.",
+        "Numbers are averages per run. Extra checks = behaviors our AGENTS.md asks for that the request "
+        "did not (for example keeping a server on 127.0.0.1); they are shown apart and are NOT part of "
+        "Solved or Hidden checks passed. Runs that failed for infrastructure reasons (Codex error) and runs "
+        "whose log shows Codex reading the task sources are left out of every average and counted in the last "
+        "two columns. With 2 runs per task, only large differences mean anything.",
     ]
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return data
@@ -656,7 +687,7 @@ def run_check(args, tasks, codex_cmd, codex_home, skills_off, out_dir) -> int:
         except subprocess.TimeoutExpired:
             text = "TIMEOUT"
         (out_dir / f"check-{arm}.txt").write_text(text, encoding="utf-8")
-        seen = [n for n in names if re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", text)]
+        seen = [n for n in names if re.search(r"(?<![\w-])" + re.escape(n) + r"[\\/]+SKILL\.md", text)]
         rules = RULES_MARKER in text
         if arm == "baseline":
             good = not seen and not rules
@@ -691,7 +722,7 @@ def parse_args(argv=None):
     p.add_argument("--arms", default="baseline,astra")
     p.add_argument("--tasks-dir", default=str(EVALS_DIR / "tasks"))
     p.add_argument("--out", help="results folder (default evals/results/YYYYMMDD-HHMM); reuse it to resume")
-    p.add_argument("--work-root", default=str(Path.home() / "astra-evals" / "work"),
+    p.add_argument("--work-root", default=str(Path.home() / "cw-runs"),
                    help="where task copies live while Codex works")
     p.add_argument("--timeout-min", type=float, default=None, help="per run (default: task timeout + 5)")
     p.add_argument("--sandbox", default="workspace-write")
@@ -773,7 +804,7 @@ def main(argv=None) -> int:
                 if job_id in done:
                     continue
                 jobs.append({"id": job_id, "task": task, "arm": arm, "run": run_no,
-                             "job_dir": work_root / out_dir.name / job_id})
+                             "job_dir": work_root / out_dir.name / neutral_name(job_id)})
     total = len(jobs)
     say(f"Jobs to run: {total} (already done: {len(done)}). Results: {out_dir}")
     if total:

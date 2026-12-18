@@ -69,3 +69,10 @@ It uses your Codex plan's limits: every task runs `runs x 2` times.
 ## Task format
 
 `evals/tasks/ID/`: `prompt.md` (what Codex is asked), `repo/` (the starting project), `hidden/` (`test_hidden_*.py`, copied in only after Codex is done), `reference/` (a known good solution, used to check the task itself; `_delete.txt` lists files it removes) and `meta.json`.
+
+## Fairness notes (read before you quote a number)
+
+- We wrote both the repo and these tasks. Each task sits in an area one of our skills covers (`related_skill` in `meta.json`), so the set is not neutral. The prompts and hidden checks were written before any real run and are not changed after seeing results.
+- The score only counts what the request asks for, plus behavior a careful engineer keeps working. Behaviors that only our AGENTS.md asks for (for example "keep servers on 127.0.0.1") live in `hidden/extra*.py`. They are shown in their own column and are never part of Solved or Hidden checks passed.
+- Codex can read files outside its folder, so the runner keeps each work folder outside the repo clone, gives it a neutral name (no task or arm in the path), and marks a run as "peeked" if its log shows a read of the task sources. Peeked runs and runs that failed for infrastructure reasons (Codex error, rate limit) are left out of every average and counted apart. Rerunning with the same `--out` retries failed runs.
+- 2 runs per task is a small sample. Only large differences mean anything; small ones can be noise.

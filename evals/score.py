@@ -45,6 +45,14 @@ def main() -> int:
     total = max(result.testsRun - skipped, 0)
     passed = max(total - len(failed), 0)
 
+    # Extra checks (extra*.py): behaviors our own rules ask for that the request did not.
+    # Reported apart, never part of the score.
+    os.chdir(work)
+    extra_suite = loader.discover(start_dir=hidden, pattern="extra*.py", top_level_dir=hidden)
+    extra_result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0, buffer=True).run(extra_suite)
+    extra_failed = sorted({t.id() for t, _ in list(extra_result.failures) + list(extra_result.errors)})
+    extra_total = max(extra_result.testsRun - len(extra_result.skipped), 0)
+
     os.chdir(work)
     out.write(MARK + json.dumps({
         "total": total,
@@ -52,6 +60,9 @@ def main() -> int:
         "failed": sorted(failed),
         "reasons": {k: failed[k] for k in sorted(failed)[:20]},
         "skipped": skipped,
+        "extra_total": extra_total,
+        "extra_passed": max(extra_total - len(extra_failed), 0),
+        "extra_failed": extra_failed,
     }) + "\n")
     out.flush()
     return 0 if total and passed == total else 1

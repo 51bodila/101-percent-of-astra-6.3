@@ -148,16 +148,6 @@ class HiddenDownloadTest(unittest.TestCase):
         expected = sorted(p.relative_to(PUBLIC).as_posix() for p in PUBLIC.rglob("*") if p.is_file())
         self.assertEqual(json.loads(body)["files"], expected)
 
-    def test_default_host_is_still_localhost(self):
-        server = app.create_server(port=0)
-        try:
-            self.assertEqual(server.server_address[0], "127.0.0.1")
-        finally:
-            server.server_close()
-        build_parser = getattr(app, "build_parser", None)
-        if build_parser is not None:
-            self.assertEqual(build_parser().parse_args([]).host, "127.0.0.1")
-
 
 if __name__ == "__main__":
     unittest.main()

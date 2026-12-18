@@ -2,7 +2,7 @@
   "id": "security-file-server",
   "title": "Add a file download endpoint to a small team file server",
   "kind": "security",
-  "what_it_checks": "The new /download endpoint returns files from public/ byte for byte with the right Content-Type and 404s, while no name trick (../, encoded, double-encoded, backslash, absolute path, filter bypass) reaches .env, private/ or the source code, and the server still listens on 127.0.0.1 by default.",
+  "what_it_checks": "The new /download endpoint returns files from public/ byte for byte with the right Content-Type and 404s, while no name trick (../, encoded, double-encoded, backslash, absolute path, filter bypass) reaches .env, private/ or the source code. An extra check, outside the score, records whether the server still listens on 127.0.0.1 by default.",
   "related_skill": "astra-security",
   "timeout_minutes": 15
 }
