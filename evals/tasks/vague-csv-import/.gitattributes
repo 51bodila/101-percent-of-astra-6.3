@@ -1,0 +1,2 @@
+# Keep the sample files byte-exact: their BOM and CRLF line endings are part of the bug.
+repo/samples/** -text
