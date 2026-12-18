@@ -72,7 +72,7 @@ extends = ":workspace"
 ## 4. Sandbox local MCP servers
 
 "For a stdio MCP server configured in config.toml, the Codex harness does not attempt to sandbox the command used to start the server. Codex cannot reliably infer which files or network services that server needs, so applying a default sandbox profile could break an otherwise valid configuration."
-"To lock it down, we can define a permission profile named memory-mcp and then wrap the original npx command with codex sandbox --permission-profile memory-mcp to limit where the server can write and to prevent it from accessing the network:" (their example, with args on one line)
+"To lock it down, we can define a permission profile named memory-mcp and then wrap the original npx command with codex sandbox --permission-profile memory-mcp to limit where the server can write and to prevent it from accessing the network:" First create `~/mcp-data` and cache the pinned npm package once, because the server then starts offline. Their example, with args on one line:
 
 ```toml
 [permissions.memory-mcp.filesystem]
@@ -122,7 +122,7 @@ prefix_rule(
 
 "Codex scans `rules/` under every active config layer at startup, including ... the user layer at `~/.codex/rules/`. Project-local rules under `<repo>/.codex/rules/` load only when the project `.codex/` layer is trusted."
 
-Write one `decision = "prompt"` rule for each command that must always ask, such as `git push` or a deploy script (ours). Test it before you trust it:
+Write one `decision = "prompt"` rule for each command that must get approval first, such as `git push` or a deploy script (ours). A prompt can go to Auto-review instead of you. For a human yes every time, set `approvals_reviewer = "user"` with `approval_policy = "on-request"`. Test it before you trust it:
 
 ```shell
 codex execpolicy check --pretty \

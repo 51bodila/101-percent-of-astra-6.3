@@ -75,7 +75,7 @@ Optional, in `~/.codex/config.toml` (our example: everyday work on another model
 review_model = "gpt-6.3-astra"
 ```
 
-From a script, `codex review` runs a code review without the chat.
+Without the chat: `codex review --uncommitted` reviews your local changes, and `codex review --base origin/main` reviews a branch. A bare `codex review` with no scope fails on Codex 0.178.0.
 
 A useful report puts findings first, the most severe first, each with file and line. If there are no findings, it says so and names what it could not check.
 

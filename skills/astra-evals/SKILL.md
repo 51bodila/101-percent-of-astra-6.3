@@ -41,7 +41,7 @@ Why the last row matters, in their words: "Including at least one `should_trigge
 
 Steps:
 1. Write 4 to 10 prompts for your skill in the same CSV shape: some that name the skill, some that only describe the task, and at least one that should not trigger it. The 4 to 10 range is ours.
-2. Run each prompt on its own copy of the repo, so runs don't mix: `codex exec --worktree --json "PROMPT" > evals/test-01.jsonl`, or a temporary clone.
+2. Run each prompt on its own copy of the repo, so runs don't mix: `codex exec --worktree --sandbox workspace-write --json "PROMPT" > evals/test-01.jsonl` (codex exec is read-only by default, and a skill that builds something needs to write), or a temporary clone.
 3. Score what happened, not how the answer reads. Their words: "use `codex exec --json` so your eval harness can score what actually happened, not just whether the final output looks right. When you enable `--json`, `stdout` becomes a JSONL stream of structured events."
 4. Open one JSONL file first and see which event types your Codex version writes. Then score each row from those events: which commands ran, which files changed, and whether the skill's work happened. For should_trigger=true the skill's work must be there; for false it must not.
 5. Fix the skill (often its name or description), then rerun the same CSV. Keep the CSV next to the skill so you can rerun it after every change.

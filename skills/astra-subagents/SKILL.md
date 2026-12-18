@@ -96,7 +96,7 @@ Codex best practices list this mistake: "Running live tasks on the same files wi
 
 ## 8. Custom agents (optional)
 
-Codex docs: "~/.codex/agents/ for personal agents or .codex/agents/ for project-scoped agents". Required: name, description, developer_instructions. Optional: model, model_reasoning_effort. Leave those two out and the agent uses the parent's.
+Codex docs: "~/.codex/agents/ for personal agents or .codex/agents/ for project-scoped agents". Required: name, description, developer_instructions. Optional: model, model_reasoning_effort. If you leave them out, Codex takes them from the spawn call or the agent defaults first, then from the parent. A newly selected model may use its own default effort.
 
 `.codex/agents/reviewer.toml`:
 
