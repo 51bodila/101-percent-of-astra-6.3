@@ -4,7 +4,7 @@
 2. Read the README, AGENTS.md, the build and test scripts and the recent commits. Write 3 to 5 starter pages: how to run, architecture, gotchas.
 3. If the project's AGENTS.md doesn't mention the wiki yet, propose this line for it:
    ```
-   - Read docs/wiki/index.md before you start. After work that changes how the project works, update the wiki with $astra-wiki.
+   - Read docs/wiki/index.md before you start. After work that changes how the project works, update the wiki: update the page, update its line in index.md, and add one entry to log.md.
    ```
 4. Show the user the new pages and the diff before you commit.
 

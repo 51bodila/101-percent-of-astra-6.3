@@ -11,7 +11,7 @@ Use it only with a verifier that can fail: a test, a constraint check or a measu
 
 1. Confirm the task has a self-check. If not, write one first (a test, a script, a number to hit).
 2. Fill the template in references/brief.md. Give a time budget in plain words.
-3. Start Persistent mode, then send the brief.
+3. Start Persistent mode (how: references/start.md), then send the brief.
 4. Read the progress updates. Steer only if the direction is wrong.
 
 ## Don't

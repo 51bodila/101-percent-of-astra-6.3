@@ -14,9 +14,9 @@ description: Turn a rough request into a brief for GPT-6.3 Astra with Goal, Cont
    - Constraints: what must not change, scope limits, conventions, forbidden actions, and the decisions the model may make on its own.
    - Done when: observable conditions that mean the work is finished. Use numbers where you can (size, time, count).
 3. Add a proof command: how Astra can check the result itself (a test, a command, a measurable number).
-4. Add the blocker rules (below).
+4. Add the blocker rules from references/template.md (If blocked).
 5. If the work is a judgment call, ask for the judgment first.
-6. Print the brief before you start, even a short one. Ask only about gaps that change the result and that the repo can't answer. Then run it.
+6. Print the brief before you start, even a short one. Ask only about gaps that change the result and that the repo can't answer. If nobody can answer (a non-interactive run such as `codex exec`), write your assumptions into the brief and continue. Then run it.
 
 ## Don't
 

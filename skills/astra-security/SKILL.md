@@ -7,14 +7,17 @@ description: Find security holes and keep secrets away from Codex with GPT-6.3 A
 
 ## 1. Write SECURITY.md and a threat model
 
+Open references/threat-model.md for the layout (SECURITY.md at the root, docs/security/threat-model.md) and the drafting prompt. Write both files.
 Mark every guess as a guess.
 
 ## 2. Run the review
 
-Read the "did not check" list and cover those parts before you call it done ($astra-verify-done).
+Open references/review.md for the scan command and the chat prompt, and run the review.
+Before you call it done, read the "did not check" list and cover those parts, then run the proof command, check the result in the real target and review your diff.
 
 ## 3. Keep secrets away from the agent (opt-in)
 
+Open references/permissions.md for the profile (denies `**/*.env` and `secrets`) and where to put it.
 This repo does not turn it on for you. Our warning: a test or dev server that reads .env inside the sandbox stops working once .env is denied. Try it on one project first.
 
 ## 4. Sandbox local MCP servers
@@ -29,9 +32,17 @@ approvals_reviewer = "auto_review"
 approval_policy = "on-request"
 ```
 
+Before you change an existing policy, copy all of it: omitted rules drop out of the replacement. Details: references/approvals.md.
+
 ## 6. Make risky commands ask first
 
-Write one `decision = "prompt"` rule for each command that must get approval first, such as `git push` or a deploy script (ours). A prompt can go to Auto-review instead of you. For a human yes every time, set `approvals_reviewer = "user"` with `approval_policy = "on-request"`. Test it before you trust it.
+Write one `decision = "prompt"` rule for each command that must get approval first, such as `git push` or a deploy script (ours). A prompt can go to Auto-review instead of you. For a human yes every time, set `approvals_reviewer = "user"` with `approval_policy = "on-request"`. Test it before you trust it:
+
+```shell
+codex execpolicy check --pretty \
+  --rules ~/.codex/rules/default.rules \
+  -- gh pr view 7888 --json title,body,comments
+```
 
 ## Don't
 

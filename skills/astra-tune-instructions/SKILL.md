@@ -15,14 +15,14 @@ Scope: edit only the instruction files the user names (AGENTS.md, custom instruc
    - Cut candidates: broad formatting rules, generic coding style, frontend-design advice.
    - Also cut nags written for older models: generic reminders to run tests, a rule to stop for review after the first implementation, and a rule to read a stack of docs or a full repo map before every edit.
    - Keep: repo layout, how to run, build, test and lint commands, conventions the project relies on, output formats the app parses, do-not rules, security rules, what done means and how to verify it.
-4. Remove cut candidates one group at a time (formatting, coding style, frontend design, old nags). After each group, re-run the same 3 to 5 real tasks with the same reasoning settings and compare. If quality drops, put that group back and retry it rule by rule.
+4. Remove cut candidates one group at a time (formatting, coding style, frontend design, old nags). After each group, re-run the same 3 to 5 real tasks with the same reasoning settings and compare. If quality drops, put that group back and retry it rule by rule. If you can't run the tasks now, write the retest plan into your report instead.
 5. Rebuild the remaining text around four parts: Goal, Context, Constraints, Done when.
 6. Add what is missing:
    - Verification: what done means and the command that checks it.
    - Blocker rule: "change your approach within the task scope and continue" unless a real blocker requires stopping.
    - Scope limits.
 7. Keep the root file short.
-8. Write each new version next to its original with `.proposed` added (for example `AGENTS.md.proposed`) and show a unified diff against the original.
+8. Write each new version next to its original with `.proposed` added (for example `AGENTS.md.proposed`) and show a unified diff against the original. If nobody can answer (a non-interactive run such as `codex exec`), leave the originals unchanged, keep the `.proposed` files and say so.
 
 ## Don't
 

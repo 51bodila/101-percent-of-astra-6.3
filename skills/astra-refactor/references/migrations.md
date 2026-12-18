@@ -25,7 +25,7 @@ Decisions:
 
 ## 6. Big refactors in parallel
 
-- One theme per agent, one writer per file. Plan the split with $astra-subagents.
+- Only if the user asked for parallel work: one theme per agent, one writer per file. Plan the split with $astra-subagents.
 - Parts that edit the same files run in separate worktrees. Codex best practices list this mistake: "Running live tasks on the same files without using Git worktrees".
-- A long migration that can check its own progress: $astra-persistent-mode.
-- Finish with $astra-verify-done.
+- A long migration that can check its own progress: tell the user it may suit Persistent mode, and that they can call $astra-persistent-mode by name.
+- Finish: run the smallest check, then the project's own checks, on the merged result. Review the diff and remove or flag changes outside the task scope. End with one line on what the checks did not cover.

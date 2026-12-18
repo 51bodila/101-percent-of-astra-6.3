@@ -4,7 +4,7 @@ Hard rules only. Codex reads this file on every request, so add a line only afte
 
 ## Skills
 - On a small, clear task (a quick fix, one file, a question), open no skill and start no subagent. Just do the task.
-- On big work, open the matching skill first: a UI or a screen, $astra-ui; animation or video, $astra-motion; a refactor or migration across many files, $astra-refactor; a pull request review, $astra-code-review; a security review, secrets or sandbox setup, $astra-security; something big and new that needs a plan, $astra-spec-first.
+- On big work, open the matching skill first: a UI or a screen, $astra-ui; animation or video, $astra-motion; a large refactor or a migration, $astra-refactor; a pull request review, $astra-code-review; a security review or sandbox setup, $astra-security; something big and new that needs a plan, $astra-spec-first.
 - Start subagents only when the user asks for parallel work, and plan the split with $astra-subagents.
 - If docs/wiki/index.md exists, read it before you start.
 

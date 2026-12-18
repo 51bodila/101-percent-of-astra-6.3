@@ -8,11 +8,11 @@ description: Run an overnight loop that pushes one number (speed, size, score). 
 ## Is it a fit?
 
 - Yes: one command prints one number, and you know which way is better.
-- No: "better" needs a person to judge, like a design or a text. Use `$astra-persistent-mode` with a brief instead.
+- No: "better" needs a person to judge, like a design or a text. Use Persistent mode with a brief instead. Tell the user they can type `$astra-persistent-mode` to set it up.
 
 ## Set up with the user
 
-Agree on each item and put it in the brief (full list: references/setup.md).
+Read references/setup.md before you start: all setup items, the brief, how to start it in Codex. Agree on each item and put it in the brief.
 
 1. **Metric.** The exact command, the line it prints and the direction.
 2. **Files Astra may change.** Everything else is read-only.
@@ -47,6 +47,8 @@ Stop only when:
 - the time or token budget ends;
 - the baseline itself fails, so there is nothing to compare against;
 - every idea left needs something outside the agreed scope. Log it and skip it; don't work around it.
+
+When it stops, report as in references/morning.md.
 
 ## Don't
 

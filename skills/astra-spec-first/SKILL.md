@@ -7,7 +7,7 @@ description: Plan a bigger build with GPT-6.3 Astra before writing code. Intervi
 
 ## Procedure
 
-1. Interview. Ask the user the questions that change the result: who it is for, what done looks like, must-haves, non-goals, constraints (stack, files not to touch, deadlines). Ask in one batch, 5 questions or fewer, each with a suggested default.
+1. Interview. Ask the user the questions that change the result: who it is for, what done looks like, must-haves, non-goals, constraints (stack, files not to touch, deadlines). Ask in one batch, 5 questions or fewer, each with a suggested default. If nobody can answer (a non-interactive run such as `codex exec`), don't stop: use the defaults, mark them "assumed" under Open questions, write the spec and the mockup, then stop before real code.
 2. Spec. Write a short spec (or `PLANS.md` for long work) from the answers: use the template in references/spec.md.
 3. Mockup for UI work. Before real code, make one static HTML file that shows the main screens with real-looking data. Let the user react to it. Change the spec if the mockup changes the plan.
 4. Build piece by piece, in the spec's order. After each piece, run its check and show the result before starting the next one.

@@ -4,7 +4,7 @@
 
 - Yes: one command prints one number, and you know which way is better. Test time, bundle size, a benchmark score, the pass rate of an eval set, page load time, memory use.
 - Yes: one try takes minutes, not hours.
-- No: "better" needs a person to judge, like a design or a text. Use `$astra-persistent-mode` with a brief instead.
+- No: "better" needs a person to judge, like a design or a text. Use Persistent mode with a brief instead. Tell the user they can type `$astra-persistent-mode` to set it up.
 - No: a try would touch anything outside the repo, like a real database, production, money or other people.
 
 ## Set up with the user (before the loop)
@@ -27,7 +27,7 @@ Then run the baseline. Karpathy: "Your very first run should always be to establ
 
 ## Start it in Codex
 
-- Codex CLI 0.178.0 or newer: run `/goal` on its own, then send the brief below. See `$astra-persistent-mode`.
+- Codex CLI 0.178.0 or newer: run `/goal` on its own, then send the brief below. Check your version with `codex --version`.
 - A budget written only in the prompt is advisory. To stop at a token budget, ask for one when you set the goal. Codex sets a goal token budget only when you ask for one, and the goal stops with the status `budget_limited` when it runs out.
 - Tell the user before you start: a night of tries uses a lot of tokens.
 

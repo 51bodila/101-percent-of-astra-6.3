@@ -8,4 +8,4 @@
 
 ## 6. Old frontend prompts
 
-OpenAI's GPT-6.3 Astra guide: "Try removing broad instructions about formatting, coding style, and frontend design one at a time." Use $astra-tune-instructions for that.
+OpenAI's GPT-6.3 Astra guide: "Try removing broad instructions about formatting, coding style, and frontend design one at a time." Tell the user they can call $astra-tune-instructions by name for that.

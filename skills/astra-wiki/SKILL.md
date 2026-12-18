@@ -5,7 +5,7 @@ description: Keep a project wiki in docs/wiki that Codex reads before a task and
 
 # Project wiki for Astra 6.3
 
-A new Codex chat does not see earlier chats.
+A new Codex chat does not see earlier chats. Local memories, when turned on, carry only part of what they learned, so keep shared project knowledge in the repository. AGENTS.md holds the short hard rules. The wiki holds the rest: why things are the way they are, what broke before and how to run what.
 
 ## Layout
 

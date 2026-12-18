@@ -19,8 +19,8 @@ Fix the brief first (Goal, Context, Constraints, Done when), then tune effort.
 2. Use low for small, clear edits.
 3. Move up to high, then xhigh or max, only when your own evals show it helps.
 4. Compare on the same tasks with the same settings. Note pass rate, time and cost.
-5. For a long run that can check its own progress, consider Persistent mode instead ($astra-persistent-mode).
-6. In the API, leave room for output.
+5. For a long run that can check its own progress, consider Persistent mode instead. Tell the user they can type `$astra-persistent-mode` to set it up.
+6. In the API, leave room for output. OpenAI recommends "reserving at least 25,000 tokens for reasoning and outputs".
 7. In Codex the setting is `model_reasoning_effort`. This repo's profile (`codex -p astra`) sets `gpt-6.3-astra` at `medium`.
 
 ## Speed

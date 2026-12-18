@@ -26,7 +26,7 @@ max_concurrent_threads_per_session = 4
 
 ## Let Astra delegate on its own (optional)
 
-This repo's AGENTS.md keeps subagents to bounded, independent work. In a project where parallel work pays off, add OpenAI's line from the Astra prompting guide to that project's AGENTS.md:
+With this repo's AGENTS.md, Codex starts subagents only when the user asks for parallel work. In a project where parallel work pays off, add OpenAI's line from the Astra prompting guide to that project's AGENTS.md:
 
 ```text
 If at any point you can parallelize work by delegating tasks to another agent (no matter if you are the root or subagent), you should do so using collaboration tools if it could save time or improve quality.

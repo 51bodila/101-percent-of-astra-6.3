@@ -13,7 +13,7 @@ OpenAI's Codex prompting guide: "Start with GPT-6.2 Sol for everyday coding. For
 - Start at medium. OpenAI's launch page: "At medium effort, a setting people more commonly use for day-to-day work, GPT-6.3 Astra achieves the highest scores and the lowest cost per task across key benchmarks."
 - Use low for small, clear edits. The Codex best-practices line "For GPT-6 Astra, start with **Light** (`low` in configuration)." names GPT-6 Astra, not 6.3. For 6.3, OpenAI's launch page points to medium.
 - Move up to high, then xhigh or max, only when your own evals show it helps. OpenAI on xhigh: "Only use when your evals show a clear benefit that justifies the extra latency and cost."
-- For a long run that can check its own progress, consider Persistent mode instead ($astra-persistent-mode). You can use "a fixed reasoning effort or persistent reasoning, but not both in the same request."
+- For a long run that can check its own progress, consider Persistent mode instead. Tell the user they can type `$astra-persistent-mode` to set it up. You can use "a fixed reasoning effort or persistent reasoning, but not both in the same request."
 - In the API, leave room for output. OpenAI recommends "reserving at least 25,000 tokens for reasoning and outputs".
 
 ## OpenAI's examples per level

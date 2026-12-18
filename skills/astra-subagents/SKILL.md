@@ -45,7 +45,7 @@ Codex's orchestrator prompt: "When you ask sub-agent to do the work for you, you
 1. Read each summary. Check its evidence (file:line, command output) before you accept a claim. A claim with no evidence goes back to that agent, or you check it yourself.
 2. If two agents touched the same file, re-read the final file and fix the overlap yourself.
 3. Run the project's checks once, on the merged result.
-4. Review the merged diff with `/review`, then finish with $astra-verify-done.
+4. Review the merged diff with `/review`. Then finish: compare the result to the Done when, item by item, and end with one line on what the checks did not cover.
 5. Close agents you no longer need.
 6. Git, from the orchestrator prompt: "Do not amend a commit unless explicitly requested to do so." No `git reset --hard` or `git checkout --` unless the user approved it.
 

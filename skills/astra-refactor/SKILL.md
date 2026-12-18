@@ -18,7 +18,7 @@ Codex shows the model only skill names, so call this skill by name: `$astra-refa
 ## 2. One pass
 
 1. Change only this pass's theme. Note other problems for a later pass.
-2. Delete the old code path by default. Ask before you add an alias, shim or fallback (this repo's AGENTS.md rule).
+2. Delete the old code path by default. Ask before you add an alias, shim or fallback (rule of this skill).
 3. Run the smallest check, then the project's own checks.
 4. Review the diff: only this theme's changes, no reformatting of untouched code.
 5. Commit the pass on its own. Codex's orchestrator prompt: "Do not amend a commit unless explicitly requested to do so."

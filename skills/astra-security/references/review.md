@@ -17,4 +17,4 @@ In a Codex chat (ours):
 Review this diff for security issues. Use SECURITY.md and docs/security/threat-model.md. Findings first, by severity, each with file:line and how to show it fails. Then list what you did not check.
 ```
 
-An empty findings list does not prove the code is safe when the review did not cover everything. Read the "did not check" list and cover those parts before you call it done ($astra-verify-done).
+An empty findings list does not prove the code is safe when the review did not cover everything. Before you call it done, read the "did not check" list and cover those parts, then run the proof command, check the result in the real target and review your diff.
